@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.7](https://github.com/orchard-suite/tender/compare/v0.0.6...v0.0.7) (2026-11-30)
+
+### Bug Fixes
+
+* **tender:** release through the pipeline kit ([c5b6519](https://github.com/orchard-suite/tender/commit/c5b6519bf176af90e3c661cc33bb70a0b3ab9803))
+
 ## [0.0.6](https://github.com/orchard-suite/tender/compare/v0.0.5...v0.0.6) (2026-11-23)
 
 ### Bug Fixes
