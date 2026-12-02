@@ -82,13 +82,22 @@ func Candidates(certs []*x509.Certificate, issuer string, now time.Time) []*x509
 		if !clientAuth(c) || now.Before(c.NotBefore) || now.After(c.NotAfter) {
 			continue
 		}
-		if person, _ := device.Read(c, device.DefaultPersonFrom); person == "" {
+		if Person(c) == "" {
 			continue
 		}
 		out = append(out, c)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].NotBefore.After(out[j].NotBefore) })
 	return out
+}
+
+// Person is the person a certificate names, read the way a member's
+// device door reads one by default: the first email address in the
+// subject alternative names, else the first user principal name. It is ""
+// when the certificate names only the machine.
+func Person(c *x509.Certificate) string {
+	person, _ := device.Read(c, device.DefaultPersonFrom)
+	return person
 }
 
 func clientAuth(c *x509.Certificate) bool {

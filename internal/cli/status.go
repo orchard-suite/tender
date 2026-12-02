@@ -31,14 +31,7 @@ func cmdStatus(_ context.Context, e *env, args []string) error {
 		fmt.Fprintf(w, "  none: %v\n", err)
 	} else {
 		leaf := id.Leaf()
-		person := ""
-		if len(leaf.EmailAddresses) > 0 {
-			person = leaf.EmailAddresses[0]
-		}
-		fmt.Fprintf(w, "  store    %s\n  issuer   %s\n  subject  %s\n", id.Store, leaf.Issuer.String(), leaf.Subject.String())
-		if person != "" {
-			fmt.Fprintf(w, "  person   %s\n", person)
-		}
+		fmt.Fprintf(w, "  store    %s\n  issuer   %s\n  subject  %s\n  person   %s\n", id.Store, leaf.Issuer.String(), leaf.Subject.String(), identity.Person(leaf))
 		fmt.Fprintf(w, "  expires  %s (%s)\n", localTime(leaf.NotAfter), until(leaf.NotAfter.Sub(e.now())))
 		fmt.Fprintf(w, "  chain    %d certificate(s), root left out\n", len(id.Chain))
 		rec, _ := e.loadEnrollment()

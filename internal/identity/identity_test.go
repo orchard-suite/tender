@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/orchard-suite/platformkit/v3/device/devicetest"
+
 	"github.com/orchard-suite/tender/internal/config"
 	"github.com/orchard-suite/tender/internal/identity"
 	"github.com/orchard-suite/tender/internal/testpki"
@@ -109,5 +111,21 @@ func TestCSRNamesTheDeviceAndThePerson(t *testing.T) {
 	}
 	if err := csr.CheckSignature(); err != nil {
 		t.Error(err)
+	}
+}
+
+func TestPersonIsTheEmailElseTheUPN(t *testing.T) {
+	ca := devicetest.New(t)
+	for _, c := range []struct {
+		leaf devicetest.Leaf
+		want string
+	}{
+		{devicetest.Leaf{CN: "laptop-1", Email: "user@example.com", UPN: "other@example.com"}, "user@example.com"},
+		{devicetest.Leaf{CN: "04e6f5b9", UPN: "user@example.com"}, "user@example.com"},
+		{devicetest.Leaf{CN: "04e6f5b9"}, ""},
+	} {
+		if got := identity.Person(ca.Issue(t, c.leaf).Cert); got != c.want {
+			t.Errorf("Person(%+v) = %q, want %q", c.leaf, got, c.want)
+		}
 	}
 }
