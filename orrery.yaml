@@ -1,9 +1,11 @@
 # What this repository builds, for the Orrery of an estate that reads it.
-# muster reads this file with the repository and writes the service. Tender
-# is a device agent and its command line: it runs on each person's machine,
-# serves nothing, and posts its readers' reports to the members that take
-# them.
+# muster reads this file with the repository and writes the service and the
+# APIs it calls. Tender is a device agent and its command line: it runs on
+# each person's machine, serves nothing, and posts its readers' reports to
+# the members that take them.
 service: github/orchard-suite/tender
+consumes:
+- github/orchard-suite/muster/tender
 # Product areas and features (decision 1011): what Tender lets people and
 # agents do, each feature with every door to it. Its doors are its commands
 # and its readers, each reader a read pass by name. It has no API, pages,
