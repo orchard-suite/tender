@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.9](https://github.com/orchard-suite/tender/compare/v0.0.8...v0.0.9) (2026-12-02)
+
+### Bug Fixes
+
+* **tender:** name the muster door it calls ([230d98d](https://github.com/orchard-suite/tender/commit/230d98d8de4d5206b6699303190fd4d1deaeaa01))
+
 ## [0.0.8](https://github.com/orchard-suite/tender/compare/v0.0.7...v0.0.8) (2026-12-02)
 
 ### Features
