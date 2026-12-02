@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.11](https://github.com/orchard-suite/tender/compare/v0.0.10...v0.0.11) (2026-12-02)
+
+### Bug Fixes
+
+* **tender:** show a upn person in status ([bba1421](https://github.com/orchard-suite/tender/commit/bba1421f6de5dd061690af8dfd96460f6229a61c))
+
 ## [0.0.10](https://github.com/orchard-suite/tender/compare/v0.0.9...v0.0.10) (2026-12-02)
 
 ### Bug Fixes
