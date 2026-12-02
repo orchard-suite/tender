@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.8](https://github.com/orchard-suite/tender/compare/v0.0.7...v0.0.8) (2026-12-02)
+
+### Features
+
+* **tender:** declare product areas and features ([8ebcf74](https://github.com/orchard-suite/tender/commit/8ebcf74d78f70422a8fb0c3dc22ff59e07297e9c))
+
 ## [0.0.7](https://github.com/orchard-suite/tender/compare/v0.0.6...v0.0.7) (2026-11-30)
 
 ### Bug Fixes
