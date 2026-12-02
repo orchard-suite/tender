@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.10](https://github.com/orchard-suite/tender/compare/v0.0.9...v0.0.10) (2026-12-02)
+
+### Bug Fixes
+
+* **tender:** never prompt for a key a door refuses ([f2ee3a2](https://github.com/orchard-suite/tender/commit/f2ee3a226dbb516062b1a24cf3214496c880813a))
+
 ## [0.0.9](https://github.com/orchard-suite/tender/compare/v0.0.8...v0.0.9) (2026-12-02)
 
 ### Bug Fixes
