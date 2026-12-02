@@ -50,6 +50,15 @@ signs RSA-PSS as well as ECDSA. `github.com/github/smimesign/certstore`
 finds identities but cannot make a key or keep a certificate, and has not
 had a release in years.
 
+Tender signs unattended, so on macOS it turns the keychain's dialogs off
+before it opens a key (`SecKeychainSetUserInteractionAllowed`). A key
+whose access list leaves Tender out, such as one a configuration profile
+installed in the System keychain, then fails at once instead of asking for
+an administrator's password on every signature. `identity.Candidates`
+keeps only a certificate that names a person, read with platformkit's
+`device.Read` and the door's default, so Tender never opens a key no door
+would accept.
+
 The keychain cannot search by issuer, so on macOS Tender lists the
 certificates with Apple's `security find-certificate -a -p` and opens the
 key by its hash. `mackms` needs cgo, so macOS builds with cgo on a Mac;
@@ -62,7 +71,8 @@ in the login keychain.
 `make check` runs gofmt, vet for macOS, Linux, and Windows, and every
 test. `TENDER_KEYCHAIN_TEST=1 go test ./internal/identity -run Keychain`
 makes a key and a certificate in the login keychain, finds them by
-issuer, signs, and removes both; run it after a change to the macOS store.
+issuer, signs, and removes both, then checks that a key Tender may not use
+fails without a dialog; run it after a change to the macOS store.
 
 ## Delivery
 

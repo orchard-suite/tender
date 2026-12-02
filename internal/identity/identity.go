@@ -22,6 +22,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/orchard-suite/platformkit/v3/device"
 	"github.com/orchard-suite/tender/internal/assertion"
 	"github.com/orchard-suite/tender/internal/config"
 )
@@ -68,8 +69,10 @@ func DefaultFiles(stateDir string) (key, cert string) {
 }
 
 // Candidates filters certificates to the ones that can be the device's:
-// issued by issuer, for client authentication, and valid now. The newest
-// comes first.
+// issued by issuer, for client authentication, valid now, and naming a
+// person the way a member's device door reads one. A certificate that
+// names only the machine is refused at every door, so Tender never opens
+// its key. The newest comes first.
 func Candidates(certs []*x509.Certificate, issuer string, now time.Time) []*x509.Certificate {
 	var out []*x509.Certificate
 	for _, c := range certs {
@@ -77,6 +80,9 @@ func Candidates(certs []*x509.Certificate, issuer string, now time.Time) []*x509
 			continue
 		}
 		if !clientAuth(c) || now.Before(c.NotBefore) || now.After(c.NotAfter) {
+			continue
+		}
+		if person, _ := device.Read(c, device.DefaultPersonFrom); person == "" {
 			continue
 		}
 		out = append(out, c)

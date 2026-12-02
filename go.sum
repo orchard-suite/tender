@@ -28,8 +28,8 @@ github.com/mitchellh/reflectwalk v1.0.2 h1:G2LzWKi524PWgd3mLHV8Y5k7s6XUvT0Gef6zx
 github.com/mitchellh/reflectwalk v1.0.2/go.mod h1:mSTlrgnPZtwu0c4WaC2kGObEpuNDbx0jmZXqmk4esnw=
 github.com/orchard-suite/muster/reader v1.0.0 h1:1UtpRruLcvdFi8a9CVaQHcEFu3asy0A1MgSTKXDcUY4=
 github.com/orchard-suite/muster/reader v1.0.0/go.mod h1:tgnzFxSQs7rIIUssd1YuIBP/xzL2FYFdijZ/XtHs/+s=
-github.com/orchard-suite/platformkit/v3 v3.1.0 h1:LbFeyNMoinClla2Fmki9csVkLAERP240yJoCLz0LQgU=
-github.com/orchard-suite/platformkit/v3 v3.1.0/go.mod h1:iP9QgTwY14E9LVyJpmX/EOF+NLWptPai5KYGEttLAJQ=
+github.com/orchard-suite/platformkit/v3 v3.12.0 h1:rh12fBdkkNrlECVirpIp2Vi7RuK/pLCaLvzooaXBMwo=
+github.com/orchard-suite/platformkit/v3 v3.12.0/go.mod h1:fRGBwW/8j1FdGc3q7eCGb1Afm/a72og3i7Ig6FnpkBc=
 github.com/pkg/errors v0.9.1 h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=
 github.com/pkg/errors v0.9.1/go.mod h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINEl0=
 github.com/rogpeppe/go-internal v1.16.0 h1:O9DK+vNMDVGLr2BeZqmpLeMjiMNkuXfcqntWbZV6S5g=

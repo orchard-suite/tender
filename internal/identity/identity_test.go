@@ -35,10 +35,13 @@ func TestIssuerMatches(t *testing.T) {
 func TestCandidatesPickTheNewestValidClientCert(t *testing.T) {
 	pki := testpki.New(t)
 	now := time.Now()
-	old := pki.Device(t, testpki.Key(t).Public(), "laptop-1", "", now.Add(-2*time.Hour), now.Add(time.Hour))
-	fresh := pki.Device(t, testpki.Key(t).Public(), "laptop-1", "", now.Add(-time.Hour), now.Add(time.Hour))
-	expired := pki.Device(t, testpki.Key(t).Public(), "laptop-1", "", now.Add(-3*time.Hour), now.Add(-time.Minute))
-	got := identity.Candidates([]*x509.Certificate{old, pki.Root, expired, fresh, pki.Intermediate}, "CN=Example Devices Issuing CA", now)
+	old := pki.Device(t, testpki.Key(t).Public(), "laptop-1", "user@example.com", now.Add(-2*time.Hour), now.Add(time.Hour))
+	fresh := pki.Device(t, testpki.Key(t).Public(), "laptop-1", "user@example.com", now.Add(-time.Hour), now.Add(time.Hour))
+	expired := pki.Device(t, testpki.Key(t).Public(), "laptop-1", "user@example.com", now.Add(-3*time.Hour), now.Add(-time.Minute))
+	// The newest of all names only the machine, as a device management
+	// device certificate does; no door lets it in.
+	machine := pki.Device(t, testpki.Key(t).Public(), "laptop-1", "", now.Add(-time.Minute), now.Add(time.Hour))
+	got := identity.Candidates([]*x509.Certificate{old, pki.Root, expired, machine, fresh, pki.Intermediate}, "CN=Example Devices Issuing CA", now)
 	if len(got) != 2 || got[0] != fresh || got[1] != old {
 		t.Errorf("candidates = %v", got)
 	}

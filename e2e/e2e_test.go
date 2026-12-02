@@ -191,7 +191,7 @@ func TestTheDoorRefusesARevokedDevice(t *testing.T) {
 
 func TestTheChainLeavesOutTheRoot(t *testing.T) {
 	auth := devicetest.New(t)
-	iss := auth.Issue(t, devicetest.Leaf{})
+	iss := auth.Issue(t, devicetest.Leaf{Email: "user@example.com"})
 	key, err := writeIdentity(t, iss)(context.Background())
 	if err != nil {
 		t.Fatal(err)

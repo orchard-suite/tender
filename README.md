@@ -97,10 +97,15 @@ readers:
 
 - `identity.issuer` is a distinguished name. Every attribute it names
   must be in the certificate's issuer; order and case do not matter.
-  Tender picks the newest certificate from that issuer that is valid now
-  and is for client authentication.
+  Tender picks the newest certificate from that issuer that is valid now,
+  is for client authentication, and names a person the way a member's
+  door reads one: an email address, else a user principal name, in the
+  subject alternative names. A certificate that names only the machine,
+  such as a device management device certificate, is never used.
 - On macOS Tender looks in the person's keychain search list; the key may
-  be in the keychain or the Secure Enclave. On Windows it looks in
+  be in the keychain or the Secure Enclave. Tender never shows a keychain
+  dialog: a key whose access list leaves Tender out is refused, and the
+  report fails with that error instead of asking for a password. On Windows it looks in
   `CurrentUser\My`; the key may be in the TPM or the software store. On
   Linux, and wherever `key` and `cert` are set, it reads a PEM key file,
   which must be readable by its user alone, and a PEM cert file that may

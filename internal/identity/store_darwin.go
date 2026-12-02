@@ -2,6 +2,13 @@
 
 package identity
 
+/*
+#cgo LDFLAGS: -framework Security
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#include <Security/Security.h>
+*/
+import "C"
+
 import (
 	"context"
 	"crypto"
@@ -12,6 +19,7 @@ import (
 	"fmt"
 	"os/exec"
 	"strings"
+	"sync"
 	"time"
 
 	"go.step.sm/crypto/kms/apiv1"
@@ -25,12 +33,19 @@ const HasStore = true
 // keyLabel names the keys enrollment makes in the keychain.
 const keyLabel = "tender"
 
+// keychainQuiet turns the keychain's dialogs off for this process. Tender
+// signs unattended, many times a day: a key whose access list leaves it
+// out would ask for a password on every signature. With dialogs off, the
+// keychain refuses instead, and the signature fails with an error.
+var keychainQuiet sync.Once
+
 // loadStore finds the keychain identity issuer signed. The keychain cannot
 // search by issuer, so Tender lists the certificates in the person's
 // keychain search list with Apple's own security tool, picks the newest
 // that matches, and opens its private key by the key's hash, wherever it
 // lives: the login keychain or the Secure Enclave.
 func loadStore(issuer string, now time.Time) (*Identity, error) {
+	keychainQuiet.Do(func() { C.SecKeychainSetUserInteractionAllowed(0) })
 	certs, err := keychainCertificates()
 	if err != nil {
 		return nil, err
