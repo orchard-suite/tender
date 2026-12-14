@@ -10,11 +10,12 @@ repository. Tender compiles the readers in and owns what they share: the
 identity, the schedule, the saved place, and sending again after a
 failure.
 
-This build carries one reader:
+This build carries two readers:
 
 | Reader | Member | What it reports |
 | --- | --- | --- |
 | `muster` | Muster | Each git checkout's remote, its counts of staged, modified, untracked, and conflicted files, stashes, and worktrees, and each branch's name with how far it is ahead of or behind its upstream |
+| `toolshed` | Toolshed | Each agent app and command line (every copy, its version, and how it was installed), each plugin and the marketplace it came from, the skills and agents placed outside a plugin, and each MCP server a harness is wired to, by name and host |
 
 ## The guarantees
 
@@ -93,6 +94,9 @@ readers:
   muster:
     address: https://muster.example.com      # no address: the reader is off
     settings: { roots: ["~/source"], ignore: ["node_modules"] }
+  toolshed:
+    address: https://toolshed.example.com
+    settings: { clis: [hedge] }               # more command lines to look for
 ```
 
 - `identity.issuer` is a distinguished name. Every attribute it names
