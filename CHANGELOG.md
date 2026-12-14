@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.12](https://github.com/orchard-suite/tender/compare/v0.0.11...v0.0.12) (2026-12-14)
+
+### Features
+
+* **tender:** carry toolshed's agent-tooling reader ([81565c5](https://github.com/orchard-suite/tender/commit/81565c5ebede07c1b70f461c6732a641174dda99))
+
 ## [0.0.11](https://github.com/orchard-suite/tender/compare/v0.0.10...v0.0.11) (2026-12-02)
 
 ### Bug Fixes
