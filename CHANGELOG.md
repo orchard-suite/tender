@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.16](https://github.com/orchard-suite/tender/compare/v0.0.15...v0.0.16) (2026-12-15)
+
+### Bug Fixes
+
+* **tender:** answer --version ([99497ff](https://github.com/orchard-suite/tender/commit/99497ffad4d9423024d8b257cb82d57a7cdae8c2))
+
 ## [0.0.15](https://github.com/orchard-suite/tender/compare/v0.0.14...v0.0.15) (2026-12-15)
 
 ### Features
