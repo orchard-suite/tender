@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.14](https://github.com/orchard-suite/tender/compare/v0.0.13...v0.0.14) (2026-12-15)
+
+### Bug Fixes
+
+* **tender:** install for all with no home folder ([afea71c](https://github.com/orchard-suite/tender/commit/afea71ca7c05b46dddfceb4f959a68392a9e2e88))
+
 ## [0.0.13](https://github.com/orchard-suite/tender/compare/v0.0.12...v0.0.13) (2026-12-15)
 
 ### Features
