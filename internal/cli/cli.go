@@ -64,17 +64,10 @@ Files:
 
 // Main runs a command and returns the exit code.
 func Main(args []string) int {
-	paths, err := config.DefaultPaths()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "tender:", err)
-		return 1
-	}
 	if len(args) == 0 || args[0] == "help" || args[0] == "-h" || args[0] == "--help" {
-		fmt.Printf(usage, paths.Config, paths.Machine, paths.State, paths.Logs)
+		printUsage()
 		return 0
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	cmd, rest := args[0], args[1:]
 	var run func(context.Context, *env, []string) error
 	switch cmd {
@@ -88,10 +81,18 @@ func Main(args []string) int {
 		run = cmdEnroll
 	case "renew":
 		run = cmdRenew
-	case "install":
+	case "install", "uninstall":
+		all, err := allUsers(cmd, rest)
+		if err != nil {
+			return 2
+		}
+		if all {
+			return report(everyone(cmd, os.Stdout))
+		}
 		run = cmdInstall
-	case "uninstall":
-		run = cmdUninstall
+		if cmd == "uninstall" {
+			run = cmdUninstall
+		}
 	case "version":
 		fmt.Println("tender", Version)
 		return 0
@@ -99,10 +100,15 @@ func Main(args []string) int {
 		fmt.Fprintf(os.Stderr, "tender: unknown command %q\n", cmd)
 		return 2
 	}
+	paths, err := config.DefaultPaths()
+	if err != nil {
+		return report(err)
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	e, err := newEnv(paths, cmd)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "tender:", err)
-		return 1
+		return report(err)
 	}
 	defer e.close()
 	if err := run(ctx, e, rest); err != nil {
@@ -110,10 +116,29 @@ func Main(args []string) int {
 			return 2
 		}
 		e.log.Error("command failed", "command", cmd, "error", err.Error())
-		fmt.Fprintln(os.Stderr, "tender:", err)
-		return 1
+		return report(err)
 	}
 	return 0
+}
+
+// report prints a command's error and gives its exit code.
+func report(err error) int {
+	if err == nil {
+		return 0
+	}
+	fmt.Fprintln(os.Stderr, "tender:", err)
+	return 1
+}
+
+// printUsage names the files for the person running it, when there is one:
+// a device-management script runs as root, often with no home folder.
+func printUsage() {
+	paths, err := config.DefaultPaths()
+	if err != nil {
+		none := "none here: " + err.Error()
+		paths = config.Paths{Config: none, Machine: config.MachinePath(), State: none, Logs: none}
+	}
+	fmt.Printf(usage, paths.Config, paths.Machine, paths.State, paths.Logs)
 }
 
 // env is what every command shares.

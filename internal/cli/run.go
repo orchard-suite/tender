@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"time"
@@ -142,27 +143,58 @@ func describe(r state.Result) string {
 	return s
 }
 
-func cmdInstall(_ context.Context, e *env, args []string) error {
-	fs := flag.NewFlagSet("install", flag.ContinueOnError)
-	all := fs.Bool("all-users", false, "run Tender for every person who signs in; needs an administrator")
+// allUsers reads install's and uninstall's one flag, before anything
+// looks for a person's files: --all-users is for the machine, and needs no
+// person.
+func allUsers(cmd string, args []string) (bool, error) {
+	fs := flag.NewFlagSet(cmd, flag.ContinueOnError)
+	all := fs.Bool("all-users", false, "for every person who signs in; needs an administrator")
 	if err := fs.Parse(args); err != nil {
-		return err
+		return false, err
 	}
-	exe, err := os.Executable()
-	if err != nil {
-		return err
+	if fs.NArg() > 0 {
+		err := fmt.Errorf("%s takes no arguments, got %q", cmd, fs.Args())
+		fmt.Fprintln(fs.Output(), err)
+		return false, err
 	}
-	if exe, err = filepath.EvalSymlinks(exe); err != nil {
-		return err
-	}
-	if *all {
-		where, err := service.InstallAll(service.Spec{Exe: exe})
+	return *all, nil
+}
+
+// everyone installs or removes the service every person runs. It reads
+// and writes nothing of the person running it.
+func everyone(cmd string, out io.Writer) error {
+	if cmd == "uninstall" {
+		where, err := service.UninstallAll()
 		if err != nil {
 			return err
 		}
-		e.log.Info("service installed for every person", "where", where)
-		fmt.Fprintf(e.out, "Tender runs for every person who signs in: %s\n", where)
+		fmt.Fprintf(out, "Removed %s\n", where)
 		return nil
+	}
+	exe, err := executable()
+	if err != nil {
+		return err
+	}
+	where, err := service.InstallAll(service.Spec{Exe: exe})
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(out, "Tender runs for every person who signs in: %s\n", where)
+	return nil
+}
+
+func executable() (string, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	return filepath.EvalSymlinks(exe)
+}
+
+func cmdInstall(_ context.Context, e *env, _ []string) error {
+	exe, err := executable()
+	if err != nil {
+		return err
 	}
 	where, err := service.Install(service.Spec{Exe: exe, LogDir: e.paths.Logs})
 	if err != nil {
@@ -173,17 +205,8 @@ func cmdInstall(_ context.Context, e *env, args []string) error {
 	return nil
 }
 
-func cmdUninstall(_ context.Context, e *env, args []string) error {
-	fs := flag.NewFlagSet("uninstall", flag.ContinueOnError)
-	all := fs.Bool("all-users", false, "remove the service every person runs; needs an administrator")
-	if err := fs.Parse(args); err != nil {
-		return err
-	}
-	uninstall := service.Uninstall
-	if *all {
-		uninstall = service.UninstallAll
-	}
-	where, err := uninstall()
+func cmdUninstall(_ context.Context, e *env, _ []string) error {
+	where, err := service.Uninstall()
 	if err != nil {
 		return err
 	}
