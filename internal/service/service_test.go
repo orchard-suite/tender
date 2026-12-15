@@ -33,3 +33,21 @@ func TestDefinitionsRunTenderAsTheUser(t *testing.T) {
 		}
 	}
 }
+
+func TestEveryPersonsDefinitions(t *testing.T) {
+	plist := LaunchAgent(Spec{Exe: "/usr/local/bin/tender"})
+	if err := xml.Unmarshal([]byte(plist), new(any)); err != nil {
+		t.Errorf("the plist is not XML: %v", err)
+	}
+	if strings.Contains(plist, "StandardErrorPath") {
+		t.Error("a LaunchAgent for every person names no one's log folder")
+	}
+
+	task := TaskXML(Spec{Exe: `C:\Program Files\Toolshed\bin\tender.exe`}, "")
+	if err := xml.Unmarshal([]byte(strings.Replace(task, `encoding="UTF-16"`, "", 1)), new(any)); err != nil {
+		t.Errorf("the task is not XML: %v", err)
+	}
+	if !strings.Contains(task, "<GroupId>"+Users+"</GroupId>") || strings.Contains(task, "<UserId>") {
+		t.Errorf("the task runs for every member of Users, at anyone's logon:\n%s", task)
+	}
+}

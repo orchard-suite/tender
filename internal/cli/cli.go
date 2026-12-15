@@ -48,12 +48,16 @@ Usage:
                      sign in and get a device certificate from the estate's authority
   tender renew [--force]
                      renew the certificate Tender enrolled
-  tender install     run Tender as this user's service: at sign-in, always
-  tender uninstall   remove the service
+  tender install [--all-users]
+                     run Tender as this user's service: at sign-in, always;
+                     --all-users, as an administrator, for every person
+  tender uninstall [--all-users]
+                     remove the service
   tender version     print the version
 
 Files:
   config   %s
+  machine  %s (the estate's settings, which win)
   state    %s
   logs     %s
 `
@@ -66,7 +70,7 @@ func Main(args []string) int {
 		return 1
 	}
 	if len(args) == 0 || args[0] == "help" || args[0] == "-h" || args[0] == "--help" {
-		fmt.Printf(usage, paths.Config, paths.State, paths.Logs)
+		fmt.Printf(usage, paths.Config, paths.Machine, paths.State, paths.Logs)
 		return 0
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -146,14 +150,33 @@ func (e *env) close() { e.file.Close() }
 
 func (e *env) statePath() string { return filepath.Join(e.paths.State, state.FileName) }
 
-// loadConfig reads tender.yaml. A missing file is an empty config: every
-// reader is off.
+// loadConfig reads the machine's tender.yaml and the person's, and lays
+// the person's under the machine's. A missing file is an empty config:
+// with neither, every reader is off.
 func (e *env) loadConfig() (*config.Config, error) {
-	c, err := config.Load(e.paths.Config)
+	machine, err := loadOptional(e.paths.Machine)
+	if err != nil {
+		return nil, err
+	}
+	person, err := loadOptional(e.paths.Config)
+	if err != nil {
+		return nil, err
+	}
+	return config.Merge(machine, person), nil
+}
+
+func loadOptional(path string) (*config.Config, error) {
+	if path == "" {
+		return &config.Config{}, nil
+	}
+	c, err := config.Load(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return &config.Config{}, nil
 	}
-	return c, err
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return c, nil
 }
 
 // endpoints pairs each reader that is on with the reader this build

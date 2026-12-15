@@ -86,6 +86,17 @@ A member that takes a reader serves both under
 
 `TENDER_CONFIG` names another file.
 
+An estate's device management puts its own settings in one file for
+every person on the machine. That file wins: its identity, when it names
+one, and every reader it names replace the person's. A person keeps only
+the readers it does not name. `TENDER_MACHINE_CONFIG` names another file.
+
+| OS | Machine settings |
+| --- | --- |
+| macOS | `/Library/Application Support/tender/tender.yaml` |
+| Linux | `/etc/tender/tender.yaml` |
+| Windows | `%ProgramData%\tender\tender.yaml` |
+
 ```yaml
 identity:
   issuer: "CN=Example Devices Issuing CA"   # pick the store identity this issuer signed
@@ -140,6 +151,15 @@ installed. Each release is also one signed OCI artifact,
 verify and serve.
 
 `tender uninstall` removes the service.
+
+An administrator, or the estate's device management, runs it for every
+person instead: `tender install --all-users` writes a LaunchAgent in
+`/Library/LaunchAgents` and starts it for the person at the screen; on
+Windows, a scheduled task at anyone's logon, for each member of Users,
+started now; on Linux, a user unit in `/etc/systemd/user`, enabled for
+every person at their next sign-in. It takes the place of a person's own
+service, which has the same name. `tender uninstall --all-users` removes
+it.
 
 ## Enroll, for an estate without device management
 

@@ -23,8 +23,12 @@ const (
 // Spec says what the service runs.
 type Spec struct {
 	Exe    string // the absolute path of the tender program
-	LogDir string // where launchd sends what the program writes to stderr
+	LogDir string // where launchd sends what the program writes to stderr; empty sends it nowhere
 }
+
+// Users is the Windows group whose members the all-users task runs for:
+// BUILTIN\Users, by its well-known SID.
+const Users = "S-1-5-32-545"
 
 // LaunchAgent is the macOS plist.
 func LaunchAgent(s Spec) string {
@@ -51,11 +55,16 @@ func LaunchAgent(s Spec) string {
 	<integer>60</integer>
 	<key>ProcessType</key>
 	<string>Background</string>
-	<key>StandardErrorPath</key>
-	<string>%s</string>
-</dict>
+%s</dict>
 </plist>
-`, Label, esc(s.Exe), esc(filepath.Join(s.LogDir, "stderr.log")))
+`, Label, esc(s.Exe), stderrKey(s.LogDir))
+}
+
+func stderrKey(dir string) string {
+	if dir == "" {
+		return ""
+	}
+	return "\t<key>StandardErrorPath</key>\n\t<string>" + html.EscapeString(filepath.Join(dir, "stderr.log")) + "</string>\n"
 }
 
 // SystemdUnit is the Linux user unit.
@@ -97,9 +106,15 @@ func writeFile(path, content string) error {
 }
 
 // TaskXML is the Windows task: at the person's logon, as that person, with
-// no time limit, on battery too, started again when it stops.
+// no time limit, on battery too, started again when it stops. An empty
+// userID makes it every person's: at anyone's logon, as each member of
+// Users.
 func TaskXML(s Spec, userID string) string {
 	esc := html.EscapeString
+	trigger, principal := "<UserId>"+esc(userID)+"</UserId>", "<UserId>"+esc(userID)+"</UserId>\n      <LogonType>InteractiveToken</LogonType>"
+	if userID == "" {
+		trigger, principal = "", "<GroupId>"+Users+"</GroupId>"
+	}
 	return fmt.Sprintf(`<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
@@ -108,13 +123,12 @@ func TaskXML(s Spec, userID string) string {
   <Triggers>
     <LogonTrigger>
       <Enabled>true</Enabled>
-      <UserId>%[1]s</UserId>
+      %[1]s
     </LogonTrigger>
   </Triggers>
   <Principals>
     <Principal id="Author">
-      <UserId>%[1]s</UserId>
-      <LogonType>InteractiveToken</LogonType>
+      %[3]s
       <RunLevel>LeastPrivilege</RunLevel>
     </Principal>
   </Principals>
@@ -136,5 +150,5 @@ func TaskXML(s Spec, userID string) string {
     </Exec>
   </Actions>
 </Task>
-`, esc(userID), esc(s.Exe))
+`, trigger, esc(s.Exe), principal)
 }

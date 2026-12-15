@@ -8,9 +8,10 @@ import (
 
 // Paths are where Tender keeps its files for the person it runs as.
 type Paths struct {
-	Config string // the config file
-	State  string // the state directory: state.json, enrollment.json, enrolled key files
-	Logs   string // the log directory
+	Config  string // the person's config file
+	Machine string // the machine's config file, which wins (MachinePath)
+	State   string // the state directory: state.json, enrollment.json, enrolled key files
+	Logs    string // the log directory
 }
 
 // DefaultPaths are the operating system's own places for one user:
@@ -29,7 +30,7 @@ func DefaultPaths() (Paths, error) {
 	if err != nil {
 		return Paths{}, err
 	}
-	p := Paths{Config: filepath.Join(cfgDir, "tender", FileName)}
+	p := Paths{Config: filepath.Join(cfgDir, "tender", FileName), Machine: MachinePath()}
 	switch runtime.GOOS {
 	case "darwin":
 		p.State = filepath.Join(cfgDir, "tender")

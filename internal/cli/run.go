@@ -73,11 +73,13 @@ func cmdRun(ctx context.Context, e *env, args []string) error {
 	}
 }
 
-// loadConfigStamp reads the config and the time it last changed.
+// loadConfigStamp reads the config and the last time either file changed.
 func (e *env) loadConfigStamp() (*config.Config, time.Time, error) {
 	var stamp time.Time
-	if fi, err := os.Stat(e.paths.Config); err == nil {
-		stamp = fi.ModTime()
+	for _, p := range []string{e.paths.Machine, e.paths.Config} {
+		if fi, err := os.Stat(p); err == nil && fi.ModTime().After(stamp) {
+			stamp = fi.ModTime()
+		}
 	}
 	c, err := e.loadConfig()
 	return c, stamp, err
@@ -142,6 +144,7 @@ func describe(r state.Result) string {
 
 func cmdInstall(_ context.Context, e *env, args []string) error {
 	fs := flag.NewFlagSet("install", flag.ContinueOnError)
+	all := fs.Bool("all-users", false, "run Tender for every person who signs in; needs an administrator")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -151,6 +154,15 @@ func cmdInstall(_ context.Context, e *env, args []string) error {
 	}
 	if exe, err = filepath.EvalSymlinks(exe); err != nil {
 		return err
+	}
+	if *all {
+		where, err := service.InstallAll(service.Spec{Exe: exe})
+		if err != nil {
+			return err
+		}
+		e.log.Info("service installed for every person", "where", where)
+		fmt.Fprintf(e.out, "Tender runs for every person who signs in: %s\n", where)
+		return nil
 	}
 	where, err := service.Install(service.Spec{Exe: exe, LogDir: e.paths.Logs})
 	if err != nil {
@@ -163,10 +175,15 @@ func cmdInstall(_ context.Context, e *env, args []string) error {
 
 func cmdUninstall(_ context.Context, e *env, args []string) error {
 	fs := flag.NewFlagSet("uninstall", flag.ContinueOnError)
+	all := fs.Bool("all-users", false, "remove the service every person runs; needs an administrator")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	where, err := service.Uninstall()
+	uninstall := service.Uninstall
+	if *all {
+		uninstall = service.UninstallAll
+	}
+	where, err := uninstall()
 	if err != nil {
 		return err
 	}

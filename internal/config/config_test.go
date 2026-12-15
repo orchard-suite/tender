@@ -85,3 +85,36 @@ func TestExpandHome(t *testing.T) {
 		t.Errorf("absolute path changed: %s", got)
 	}
 }
+
+func TestTheMachineWins(t *testing.T) {
+	machine, err := config.Parse([]byte(`
+identity: {issuer: "CN=Estate Devices"}
+readers:
+  toolshed: {address: https://toolshed.example.com}
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	person, err := config.Parse([]byte(`
+identity: {issuer: "CN=Mine"}
+readers:
+  toolshed: {address: https://elsewhere.example.com}
+  muster: {address: https://muster.example.com}
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := config.Merge(machine, person)
+	if c.Identity.Issuer != "CN=Estate Devices" {
+		t.Errorf("the machine's identity wins, got %q", c.Identity.Issuer)
+	}
+	if c.Readers["toolshed"].Address != "https://toolshed.example.com" {
+		t.Errorf("a reader the machine names is the machine's, got %q", c.Readers["toolshed"].Address)
+	}
+	if c.Readers["muster"].Address != "https://muster.example.com" {
+		t.Error("a reader the machine does not name stays the person's")
+	}
+	if c := config.Merge(&config.Config{}, person); c.Identity.Issuer != "CN=Mine" {
+		t.Errorf("with no machine identity, the person's stands, got %q", c.Identity.Issuer)
+	}
+}

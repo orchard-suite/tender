@@ -51,3 +51,24 @@ func Uninstall() (string, error) {
 	_ = run("systemctl", "--user", "daemon-reload")
 	return path, nil
 }
+
+// allUsersUnit is the user unit every person's systemd loads.
+const allUsersUnit = "/etc/systemd/user/" + Unit
+
+// InstallAll writes the user unit for every person and enables it, so it
+// starts at each person's next sign-in. It needs root.
+func InstallAll(s Spec) (string, error) {
+	if err := writeFile(allUsersUnit, SystemdUnit(s)); err != nil {
+		return "", err
+	}
+	return allUsersUnit, run("systemctl", "--global", "enable", Unit)
+}
+
+// UninstallAll disables the unit for every person and removes it.
+func UninstallAll() (string, error) {
+	_ = run("systemctl", "--global", "disable", Unit)
+	if err := os.Remove(allUsersUnit); err != nil && !os.IsNotExist(err) {
+		return "", err
+	}
+	return allUsersUnit, nil
+}

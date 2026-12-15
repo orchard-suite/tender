@@ -15,13 +15,17 @@ func Install(s Spec) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	return register(s, u.Username)
+}
+
+func register(s Spec, userID string) (string, error) {
 	dir, err := os.MkdirTemp("", "tender-task-")
 	if err != nil {
 		return "", err
 	}
 	defer os.RemoveAll(dir)
 	xmlPath := filepath.Join(dir, "task.xml")
-	if err := os.WriteFile(xmlPath, utf16LE(TaskXML(s, u.Username)), 0o600); err != nil {
+	if err := os.WriteFile(xmlPath, utf16LE(TaskXML(s, userID)), 0o600); err != nil {
 		return "", err
 	}
 	_ = run("schtasks", "/End", "/TN", Task)
@@ -33,6 +37,14 @@ func Install(s Spec) (string, error) {
 	}
 	return `scheduled task \` + Task, nil
 }
+
+// InstallAll registers the task for every member of Users, at anyone's
+// logon, as that person, and starts it now. It needs an administrator. It
+// takes the place of a person's own task, which has the same name.
+func InstallAll(s Spec) (string, error) { return register(s, "") }
+
+// UninstallAll stops the task and deletes it, whoever it ran for.
+func UninstallAll() (string, error) { return Uninstall() }
 
 // Uninstall stops the task and deletes it.
 func Uninstall() (string, error) {
