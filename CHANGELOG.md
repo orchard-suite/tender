@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.13](https://github.com/orchard-suite/tender/compare/v0.0.12...v0.0.13) (2026-12-15)
+
+### Features
+
+* **tender:** take the estate's settings, for all ([eeedbb2](https://github.com/orchard-suite/tender/commit/eeedbb27bbca75efa8af2adae9a314b0765cfaa7))
+
 ## [0.0.12](https://github.com/orchard-suite/tender/compare/v0.0.11...v0.0.12) (2026-12-14)
 
 ### Features
