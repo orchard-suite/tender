@@ -47,3 +47,21 @@ func mainOut(t *testing.T, args ...string) (int, string) {
 	out, _ := io.ReadAll(r)
 	return code, string(out)
 }
+
+// TestVersionFlag holds Tender to what a reader asks every command line:
+// --version prints the version.
+func TestVersionFlag(t *testing.T) {
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	was := os.Stdout
+	os.Stdout = w
+	code := Main([]string{"--version"})
+	os.Stdout = was
+	w.Close()
+	out, _ := io.ReadAll(r)
+	if code != 0 || string(out) != "tender "+Version+"\n" {
+		t.Errorf("--version: %d %q", code, out)
+	}
+}

@@ -53,7 +53,7 @@ Usage:
                      --all-users, as an administrator, for every person
   tender uninstall [--all-users]
                      remove the service
-  tender version     print the version
+  tender version     print the version (also --version)
 
 Files:
   config   %s
@@ -93,7 +93,7 @@ func Main(args []string) int {
 		if cmd == "uninstall" {
 			run = cmdUninstall
 		}
-	case "version":
+	case "version", "--version", "-v":
 		fmt.Println("tender", Version)
 		return 0
 	default:
