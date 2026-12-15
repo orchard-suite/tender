@@ -177,7 +177,7 @@ func (a *Agent) cycle(ctx context.Context, e Endpoint, rs *state.Reader) {
 		}
 		rs.NextDue = start.Add(max(duration(ans.Every, DefaultEvery), MinEvery))
 
-		report, err := e.Reader.Read(ctx, ans.Version, e.Settings)
+		report, err := e.Reader.Read(ctx, ans.Version, e.Settings, ans.Look)
 		if err != nil {
 			a.record(e, rs, state.Result{At: start, Outcome: Failed, Version: ans.Version, Error: "read: " + err.Error()})
 			return

@@ -34,6 +34,9 @@ type Answer struct {
 	Version int    `json:"version,omitempty"`
 	Every   string `json:"every,omitempty"`
 	Retry   string `json:"retry,omitempty"`
+	// Look is what the member asks its reader to look for, beside the
+	// reader's own settings, as the member sent it.
+	Look json.RawMessage `json:"look,omitempty"`
 }
 
 // Result is how one ask or send went. It holds names and counts only.

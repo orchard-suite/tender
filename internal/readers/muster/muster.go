@@ -4,6 +4,7 @@ package muster
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"gopkg.in/yaml.v3"
@@ -25,7 +26,7 @@ func (Reader) Name() string { return reader.Name }
 
 func (Reader) Versions() []int { return []int{reader.Version} }
 
-func (Reader) Read(ctx context.Context, version int, settings yaml.Node) (any, error) {
+func (Reader) Read(ctx context.Context, version int, settings yaml.Node, _ json.RawMessage) (any, error) {
 	if version != reader.Version {
 		return nil, fmt.Errorf("muster: cannot write version %d", version)
 	}

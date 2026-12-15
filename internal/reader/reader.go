@@ -18,7 +18,9 @@ import (
 type Reader interface {
 	Name() string
 	Versions() []int // report versions it can write
-	Read(ctx context.Context, version int, settings yaml.Node) (any, error)
+	// Read takes the reader's settings from tender.yaml, and what the
+	// member's answer asked it to look for (empty when it asked nothing).
+	Read(ctx context.Context, version int, settings yaml.Node, look json.RawMessage) (any, error)
 }
 
 // MaxString is the longest string a report may hold, in bytes. Reports

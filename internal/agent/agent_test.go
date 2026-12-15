@@ -71,7 +71,7 @@ type fakeReader struct {
 
 func (f *fakeReader) Name() string    { return "muster" }
 func (f *fakeReader) Versions() []int { return f.versions }
-func (f *fakeReader) Read(_ context.Context, v int, _ yaml.Node) (any, error) {
+func (f *fakeReader) Read(_ context.Context, v int, _ yaml.Node, _ json.RawMessage) (any, error) {
 	f.reads++
 	if f.err != nil {
 		return nil, f.err

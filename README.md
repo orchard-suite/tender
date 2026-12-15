@@ -66,7 +66,10 @@ A member that takes a reader serves both under
 `/tender/v1/readers/<reader>`.
 
 - **Ask.** `GET` answers `{"accept": true, "version": 1, "every": "15m"}`
-  or `{"accept": false, "retry": "6h"}`.
+  or `{"accept": false, "retry": "6h"}`. An answer may add `look`: what
+  the member asks its reader to look for, beside the reader's settings in
+  `tender.yaml`. Toolshed's names the command lines its shed admits
+  (`{"clis": ["pim"]}`).
 - **Post.** `POST` sends
   `{"reader": "muster", "version": 1, "at": "...", "report": {...}}`.
   `204` takes it. `409` with `{"version": N}` makes Tender ask again. A

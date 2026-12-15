@@ -4,6 +4,7 @@ package toolshed
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"gopkg.in/yaml.v3"
@@ -13,8 +14,15 @@ import (
 
 // Settings are the reader's settings in tender.yaml.
 type Settings struct {
-	// CLIs are more command lines to look for, beside the agent ones.
+	// CLIs are more command lines to look for, beside the agent ones and
+	// the ones Toolshed asks for.
 	CLIs []string `yaml:"clis"`
+}
+
+// Look is what Toolshed's answer asks the reader to look for.
+type Look struct {
+	// CLIs are the command lines the shed admits.
+	CLIs []string `json:"clis"`
 }
 
 // Reader is Toolshed's reader.
@@ -24,7 +32,7 @@ func (Reader) Name() string { return reader.Name }
 
 func (Reader) Versions() []int { return []int{reader.Version} }
 
-func (Reader) Read(ctx context.Context, version int, settings yaml.Node) (any, error) {
+func (Reader) Read(ctx context.Context, version int, settings yaml.Node, look json.RawMessage) (any, error) {
 	if version != reader.Version {
 		return nil, fmt.Errorf("toolshed: cannot write version %d", version)
 	}
@@ -34,5 +42,11 @@ func (Reader) Read(ctx context.Context, version int, settings yaml.Node) (any, e
 			return nil, fmt.Errorf("toolshed settings: %w", err)
 		}
 	}
-	return reader.Read(ctx, reader.Config{CLIs: s.CLIs})
+	var l Look
+	if len(look) > 0 {
+		if err := json.Unmarshal(look, &l); err != nil {
+			return nil, fmt.Errorf("toolshed look: %w", err)
+		}
+	}
+	return reader.Read(ctx, reader.Config{CLIs: append(s.CLIs, l.CLIs...)})
 }
