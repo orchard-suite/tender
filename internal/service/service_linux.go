@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 )
@@ -58,14 +59,21 @@ const allUsersUnit = "/etc/systemd/user/" + Unit
 // InstallAll writes the user unit for every person and enables it, so it
 // starts at each person's next sign-in. It needs root.
 func InstallAll(s Spec) (string, error) {
+	if os.Geteuid() != 0 {
+		return "", errors.New("--all-users needs root")
+	}
 	if err := writeFile(allUsersUnit, SystemdUnit(s)); err != nil {
 		return "", err
 	}
 	return allUsersUnit, run("systemctl", "--global", "enable", Unit)
 }
 
-// UninstallAll disables the unit for every person and removes it.
+// UninstallAll disables the unit for every person and removes it. It
+// needs root.
 func UninstallAll() (string, error) {
+	if os.Geteuid() != 0 {
+		return "", errors.New("--all-users needs root")
+	}
 	_ = run("systemctl", "--global", "disable", Unit)
 	if err := os.Remove(allUsersUnit); err != nil && !os.IsNotExist(err) {
 		return "", err
