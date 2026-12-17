@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.18](https://github.com/orchard-suite/tender/compare/v0.0.17...v0.0.18) (2026-12-17)
+
+### Bug Fixes
+
+* **tender:** need root for all users on linux ([a1da83a](https://github.com/orchard-suite/tender/commit/a1da83a107ebaeaa0e7a57e436f7a17e10b090d6))
+
 ## [0.0.17](https://github.com/orchard-suite/tender/compare/v0.0.16...v0.0.17) (2026-12-17)
 
 ### Features
