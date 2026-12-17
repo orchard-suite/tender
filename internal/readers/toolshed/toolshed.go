@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 
 	"gopkg.in/yaml.v3"
 
@@ -23,6 +24,9 @@ type Settings struct {
 type Look struct {
 	// CLIs are the command lines the shed admits.
 	CLIs []string `json:"clis"`
+	// Tools are the command lines and desktop apps the shed admits, with
+	// the other names each is installed under.
+	Tools []reader.Tool `json:"tools"`
 }
 
 // Reader is Toolshed's reader.
@@ -30,10 +34,10 @@ type Reader struct{}
 
 func (Reader) Name() string { return reader.Name }
 
-func (Reader) Versions() []int { return []int{reader.Version} }
+func (Reader) Versions() []int { return reader.Versions }
 
 func (Reader) Read(ctx context.Context, version int, settings yaml.Node, look json.RawMessage) (any, error) {
-	if version != reader.Version {
+	if !slices.Contains(reader.Versions, version) {
 		return nil, fmt.Errorf("toolshed: cannot write version %d", version)
 	}
 	var s Settings
@@ -48,5 +52,5 @@ func (Reader) Read(ctx context.Context, version int, settings yaml.Node, look js
 			return nil, fmt.Errorf("toolshed look: %w", err)
 		}
 	}
-	return reader.Read(ctx, reader.Config{CLIs: append(s.CLIs, l.CLIs...)})
+	return reader.Read(ctx, reader.Config{CLIs: append(s.CLIs, l.CLIs...), Tools: l.Tools, ReportVersion: version})
 }

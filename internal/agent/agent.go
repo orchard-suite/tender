@@ -14,6 +14,8 @@ import (
 	"math/rand/v2"
 	"net/http"
 	"net/url"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/orchard-suite/tender/internal/assertion"
@@ -78,6 +80,10 @@ type pending struct {
 	attempts int
 	retryAt  time.Time
 }
+
+// VersionsHeader lists, on each ask, the report versions the reader can
+// write, so a member answers one of them.
+const VersionsHeader = "Tender-Versions"
 
 // Envelope is the body of a post.
 type Envelope struct {
@@ -204,7 +210,7 @@ func (a *Agent) cycle(ctx context.Context, e Endpoint, rs *state.Reader) {
 // post sends a report. It reports true when the member wants another
 // version, so the caller asks again.
 func (a *Agent) post(ctx context.Context, e Endpoint, rs *state.Reader, p *pending) bool {
-	status, resp, err := a.send(ctx, http.MethodPost, e.URL, p.body)
+	status, resp, err := a.send(ctx, http.MethodPost, e.URL, p.body, nil)
 	now := a.Now()
 	res := state.Result{At: now, Status: status, Version: p.version, Bytes: len(p.body), Counts: p.counts}
 	switch {
@@ -235,7 +241,11 @@ func (a *Agent) post(ctx context.Context, e Endpoint, rs *state.Reader, p *pendi
 
 // ask is the GET that says whether the member takes this reader, and how.
 func (a *Agent) ask(ctx context.Context, e Endpoint) (state.Answer, int, error) {
-	status, body, err := a.send(ctx, http.MethodGet, e.URL, nil)
+	versions := make([]string, 0, len(e.Reader.Versions()))
+	for _, v := range e.Reader.Versions() {
+		versions = append(versions, strconv.Itoa(v))
+	}
+	status, body, err := a.send(ctx, http.MethodGet, e.URL, nil, http.Header{VersionsHeader: {strings.Join(versions, ", ")}})
 	if err != nil {
 		return state.Answer{}, status, err
 	}
@@ -250,7 +260,7 @@ func (a *Agent) ask(ctx context.Context, e Endpoint) (state.Answer, int, error) 
 }
 
 // send makes one signed request.
-func (a *Agent) send(ctx context.Context, method string, u *url.URL, body []byte) (int, []byte, error) {
+func (a *Agent) send(ctx context.Context, method string, u *url.URL, body []byte, header http.Header) (int, []byte, error) {
 	key, err := a.Key(ctx)
 	if err != nil {
 		return 0, nil, fmt.Errorf("identity: %w", err)
@@ -272,6 +282,9 @@ func (a *Agent) send(ctx context.Context, method string, u *url.URL, body []byte
 	req.Header.Set("Accept", "application/json")
 	if a.UserAgent != "" {
 		req.Header.Set("User-Agent", a.UserAgent)
+	}
+	for k, v := range header {
+		req.Header[k] = v
 	}
 	resp, err := a.HTTP.Do(req)
 	if err != nil {

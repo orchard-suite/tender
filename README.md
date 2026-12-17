@@ -15,7 +15,7 @@ This build carries two readers:
 | Reader | Member | What it reports |
 | --- | --- | --- |
 | `muster` | Muster | Each git checkout's remote, its counts of staged, modified, untracked, and conflicted files, stashes, and worktrees, and each branch's name with how far it is ahead of or behind its upstream |
-| `toolshed` | Toolshed | Each agent app and command line (every copy, its version, and how it was installed), each plugin and the marketplace it came from, the skills and agents placed outside a plugin, and each MCP server a harness is wired to, by name and host |
+| `toolshed` | Toolshed | The machine's host name, each AI agent or assistant app and command line (every copy, its version, and how it was installed, from the installs the OS records), each plugin and the marketplace it came from, the skills and agents placed outside a plugin, and each MCP server a harness is wired to, by name and host |
 
 ## The guarantees
 
@@ -65,11 +65,15 @@ is `github.com/orchard-suite/platformkit/v3/device`.
 A member that takes a reader serves both under
 `/tender/v1/readers/<reader>`.
 
-- **Ask.** `GET` answers `{"accept": true, "version": 1, "every": "15m"}`
-  or `{"accept": false, "retry": "6h"}`. An answer may add `look`: what
-  the member asks its reader to look for, beside the reader's settings in
-  `tender.yaml`. Toolshed's names the command lines its shed admits
-  (`{"clis": ["pim"]}`).
+- **Ask.** `GET` carries `Tender-Versions: 1, 2`, the report versions
+  the reader can write; a member answers one of them, and an ask without
+  the header is from a Tender that writes version 1. It answers
+  `{"accept": true, "version": 1, "every": "15m"}` or
+  `{"accept": false, "retry": "6h"}`. An answer may add `look`: what the
+  member asks its reader to look for, beside the reader's settings in
+  `tender.yaml`. Toolshed's names the command lines and apps its shed
+  admits, with the other names each is installed under
+  (`{"clis": ["pim"], "tools": [{"name": "pim", "kind": "cli"}]}`).
 - **Post.** `POST` sends
   `{"reader": "muster", "version": 1, "at": "...", "report": {...}}`.
   `204` takes it. `409` with `{"version": N}` makes Tender ask again. A

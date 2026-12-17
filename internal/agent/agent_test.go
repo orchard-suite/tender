@@ -30,6 +30,8 @@ type member struct {
 	got   []agent.Envelope
 	nAsk  int
 	auth  []string
+	// versions is the versions header of each ask.
+	versions []string
 }
 
 type reply struct {
@@ -45,6 +47,7 @@ func (m *member) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
 		m.nAsk++
+		m.versions = append(m.versions, r.Header.Get(agent.VersionsHeader))
 		script = &m.asks
 	case http.MethodPost:
 		b, _ := io.ReadAll(r.Body)
@@ -214,6 +217,9 @@ func TestConflictAsksAgainAndSendsTheNewVersion(t *testing.T) {
 	}
 	if g.posts()[1].Version != 2 || g.outcome() != agent.Sent {
 		t.Errorf("second post = v%d, outcome %s", g.posts()[1].Version, g.outcome())
+	}
+	if len(m.versions) != 2 || m.versions[0] != "1, 2" {
+		t.Errorf("each ask lists the versions the reader writes: %q", m.versions)
 	}
 }
 
