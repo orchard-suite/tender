@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.17](https://github.com/orchard-suite/tender/compare/v0.0.16...v0.0.17) (2026-12-17)
+
+### Features
+
+* **tender:** ask for report versions, find ai tools ([a45d40d](https://github.com/orchard-suite/tender/commit/a45d40d0e151f0ae1f4de00ff826abb06686b9b0))
+
 ## [0.0.16](https://github.com/orchard-suite/tender/compare/v0.0.15...v0.0.16) (2026-12-15)
 
 ### Bug Fixes
