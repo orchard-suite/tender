@@ -21,17 +21,20 @@ func TestReadsWithinTheLimit(t *testing.T) {
 	home, bin := t.TempDir(), t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("PATH", bin)
-	// A command line only the member's answer names, as a pack placed it.
+	// A command line only the member's answer names, as a pack placed it,
+	// and one it names under another command.
 	os.WriteFile(filepath.Join(bin, "pim"), []byte("#!/bin/sh\necho pim 1.2.0\n"), 0o755)
+	os.WriteFile(filepath.Join(bin, "acme-notes"), []byte("#!/bin/sh\necho notes 3.0.0\n"), 0o755)
 	var settings yaml.Node
 	if err := yaml.Unmarshal([]byte("clis: [hedge]"), &settings); err != nil {
 		t.Fatal(err)
 	}
 	r := Reader{}
-	if !treader.Supports(r, 1) {
-		t.Fatal("the reader must write report version 1")
+	if !treader.Supports(r, 1) || !treader.Supports(r, 2) {
+		t.Fatal("the reader must write report versions 1 and 2")
 	}
-	report, err := r.Read(context.Background(), 1, *settings.Content[0], json.RawMessage(`{"clis":["pim"]}`))
+	look := json.RawMessage(`{"clis":["pim"],"tools":[{"name":"pim","kind":"cli"},{"name":"notes","kind":"cli","aliases":["acme-notes"]}]}`)
+	report, err := r.Read(context.Background(), 2, *settings.Content[0], look)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +54,20 @@ func TestReadsWithinTheLimit(t *testing.T) {
 	if !strings.Contains(string(top["apps"]), `"name":"pim","kind":"cli","version":"1.2.0"`) {
 		t.Errorf("a command line the answer names is looked for: %s", top["apps"])
 	}
-	if _, err := r.Read(context.Background(), 2, yaml.Node{}, nil); err == nil {
-		t.Error("version 2 must be refused")
+	if !strings.Contains(string(top["apps"]), `"name":"notes","kind":"cli","version":"3.0.0"`) {
+		t.Errorf("a tool the answer names is found under its other names: %s", top["apps"])
+	}
+	if _, ok := top["host"]; !ok {
+		t.Errorf("version 2 carries the host name: %s", b)
+	}
+	one, err := r.Read(context.Background(), 1, yaml.Node{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := treader.Encode(one); strings.Contains(string(b), `"host"`) {
+		t.Errorf("version 1 has no host: %s", b)
+	}
+	if _, err := r.Read(context.Background(), 3, yaml.Node{}, nil); err == nil {
+		t.Error("version 3 must be refused")
 	}
 }
