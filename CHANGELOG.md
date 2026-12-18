@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.22](https://github.com/orchard-suite/tender/compare/v0.0.21...v0.0.22) (2026-12-18)
+
+### Bug Fixes
+
+* **tender:** prove notarization with codesign ([f493535](https://github.com/orchard-suite/tender/commit/f49353530a7828deb153aa13e94ab8907679c745))
+
 ## [0.0.21](https://github.com/orchard-suite/tender/compare/v0.0.20...v0.0.21) (2026-12-18)
 
 ### Bug Fixes
