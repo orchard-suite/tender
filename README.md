@@ -164,7 +164,9 @@ folder, and a new run stops the one that holds it and takes its place, so
 after an update the new build is the one left running. On Windows,
 `tender install` and `tender uninstall` also end every run the task
 started: ending a scheduled task ends its console host, not the Tender
-inside it.
+inside it. Install ends every run of the program's path but itself, even
+one whose file an update renamed while it ran, then starts the task
+again, and prints each run it found and what it did.
 
 An administrator, or the estate's device management, runs it for every
 person instead: `tender install --all-users` writes a LaunchAgent in

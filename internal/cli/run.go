@@ -186,7 +186,7 @@ func everyone(cmd string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	where, err := service.InstallAll(service.Spec{Exe: exe})
+	where, err := service.InstallAll(service.Spec{Exe: exe, Out: out})
 	if err != nil {
 		return err
 	}
@@ -207,7 +207,7 @@ func cmdInstall(_ context.Context, e *env, _ []string) error {
 	if err != nil {
 		return err
 	}
-	where, err := service.Install(service.Spec{Exe: exe, LogDir: e.paths.Logs})
+	where, err := service.Install(service.Spec{Exe: exe, LogDir: e.paths.Logs, Out: e.out})
 	if err != nil {
 		return err
 	}

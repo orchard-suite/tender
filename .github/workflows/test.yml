@@ -31,3 +31,6 @@ jobs:
         run: |
           go vet ./...
           go test ./...
+      # What Windows reports for a run whose program was renamed, in the log.
+      - if: runner.os == 'Windows'
+        run: go test -count=1 -v -run Renamed ./internal/service

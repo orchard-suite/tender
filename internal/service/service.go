@@ -6,6 +6,7 @@ package service
 import (
 	"fmt"
 	"html"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -24,8 +25,9 @@ const (
 
 // Spec says what the service runs.
 type Spec struct {
-	Exe    string // the absolute path of the tender program
-	LogDir string // where launchd sends what the program writes to stderr; empty sends it nowhere
+	Exe    string    // the absolute path of the tender program
+	LogDir string    // where launchd sends what the program writes to stderr; empty sends it nowhere
+	Out    io.Writer // where install says what it found and did; nil says nothing
 }
 
 // Users is the Windows group whose members the all-users task runs for:
