@@ -159,6 +159,13 @@ verify and serve.
 
 `tender uninstall` removes the service.
 
+A person has one `tender run` at a time. A run holds a lock in the state
+folder, and a new run stops the one that holds it and takes its place, so
+after an update the new build is the one left running. On Windows,
+`tender install` and `tender uninstall` also end every run the task
+started: ending a scheduled task ends its console host, not the Tender
+inside it.
+
 An administrator, or the estate's device management, runs it for every
 person instead: `tender install --all-users` writes a LaunchAgent in
 `/Library/LaunchAgents` and starts it for the person at the screen; on

@@ -9,7 +9,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
+	"unicode/utf16"
 )
 
 // Label is the LaunchAgent's label and the systemd unit's and scheduled
@@ -151,4 +153,33 @@ func TaskXML(s Spec, userID string) string {
   </Actions>
 </Task>
 `, trigger, esc(s.Exe), principal)
+}
+
+var taskAction = regexp.MustCompile(`<Arguments>--headless "([^"<]+)" run</Arguments>`)
+
+// TaskExe is the program a task's XML runs, as schtasks /Query /XML
+// prints it, or "" when it names none.
+func TaskExe(xml []byte) string {
+	if len(xml) >= 2 && xml[0] == 0xFF && xml[1] == 0xFE {
+		units := make([]uint16, 0, len(xml)/2)
+		for i := 2; i+1 < len(xml); i += 2 {
+			units = append(units, uint16(xml[i])|uint16(xml[i+1])<<8)
+		}
+		xml = []byte(string(utf16.Decode(units)))
+	}
+	m := taskAction.FindSubmatch(xml)
+	if m == nil {
+		return ""
+	}
+	return html.UnescapeString(string(m[1]))
+}
+
+// utf16LE is how schtasks wants its XML: UTF-16 with a byte order mark.
+func utf16LE(s string) []byte {
+	units := utf16.Encode([]rune(s))
+	out := []byte{0xFF, 0xFE}
+	for _, u := range units {
+		out = append(out, byte(u), byte(u>>8))
+	}
+	return out
 }

@@ -51,3 +51,19 @@ func TestEveryPersonsDefinitions(t *testing.T) {
 		t.Errorf("the task runs for every member of Users, at anyone's logon:\n%s", task)
 	}
 }
+
+func TestTaskExeReadsWhatTheTaskRuns(t *testing.T) {
+	exe := `C:\Program Files\A & B\tender.exe`
+	for _, userID := range []string{`ACME\a user`, ""} {
+		x := TaskXML(Spec{Exe: exe}, userID)
+		if got := TaskExe([]byte(x)); got != exe {
+			t.Errorf("TaskExe(text, %q) = %q, want %q", userID, got, exe)
+		}
+		if got := TaskExe(utf16LE(x)); got != exe {
+			t.Errorf("TaskExe(UTF-16, %q) = %q, want %q", userID, got, exe)
+		}
+	}
+	if got := TaskExe([]byte("ERROR: The system cannot find the file specified.")); got != "" {
+		t.Errorf("TaskExe(no task) = %q, want none", got)
+	}
+}

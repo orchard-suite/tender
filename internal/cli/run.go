@@ -12,6 +12,7 @@ import (
 	"github.com/orchard-suite/tender/internal/agent"
 	"github.com/orchard-suite/tender/internal/config"
 	"github.com/orchard-suite/tender/internal/reader"
+	"github.com/orchard-suite/tender/internal/runlock"
 	"github.com/orchard-suite/tender/internal/service"
 	"github.com/orchard-suite/tender/internal/state"
 )
@@ -21,12 +22,22 @@ const (
 	maxSleep = 5 * time.Minute
 	// renewEvery is how often the loop checks whether its certificate is due.
 	renewEvery = time.Hour
+	// takeoverWait bounds how long a run waits for the run it replaces.
+	takeoverWait = 30 * time.Second
 )
 
 func cmdRun(ctx context.Context, e *env, args []string) error {
 	fs := flag.NewFlagSet("run", flag.ContinueOnError)
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	lock, took, err := runlock.Take(e.paths.State, takeoverWait)
+	if err != nil {
+		return err
+	}
+	defer lock.Release()
+	if took.From != 0 {
+		e.log.Info("took over from the run before", "pid", took.From)
 	}
 	st, err := state.Load(e.statePath())
 	if err != nil {
