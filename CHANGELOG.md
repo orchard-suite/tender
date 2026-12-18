@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.19](https://github.com/orchard-suite/tender/compare/v0.0.18...v0.0.19) (2026-12-18)
+
+### Bug Fixes
+
+* **tender:** keep one run per person after updates ([a6305cf](https://github.com/orchard-suite/tender/commit/a6305cfaeef58ba03874d3760d4e3d1cbe13aa5e))
+
 ## [0.0.18](https://github.com/orchard-suite/tender/compare/v0.0.17...v0.0.18) (2026-12-17)
 
 ### Bug Fixes
