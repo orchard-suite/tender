@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.21](https://github.com/orchard-suite/tender/compare/v0.0.20...v0.0.21) (2026-12-18)
+
+### Bug Fixes
+
+* **tender:** notarize and prove the mac service runs ([dfd6336](https://github.com/orchard-suite/tender/commit/dfd6336d802928320fc29cdef43c9d7eba6cab93))
+
 ## [0.0.20](https://github.com/orchard-suite/tender/compare/v0.0.19...v0.0.20) (2026-12-18)
 
 ### Bug Fixes
