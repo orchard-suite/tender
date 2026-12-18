@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.20](https://github.com/orchard-suite/tender/compare/v0.0.19...v0.0.20) (2026-12-18)
+
+### Bug Fixes
+
+* **tender:** end windows runs of a renamed program ([3affedb](https://github.com/orchard-suite/tender/commit/3affedbcc33224fdb483f1e30b04013c54f615f0))
+
 ## [0.0.19](https://github.com/orchard-suite/tender/compare/v0.0.18...v0.0.19) (2026-12-18)
 
 ### Bug Fixes
