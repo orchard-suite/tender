@@ -20,7 +20,7 @@ build:
 	go build -trimpath -ldflags "$(LDFLAGS)" -o dist/tender ./cmd/tender
 	@if [ "$$(uname)" = Darwin ]; then \
 		id=$$(security find-identity -v -p codesigning 2>/dev/null | awk '/Developer ID Application/ {print $$2; exit}'); \
-		if [ -n "$$id" ]; then codesign --force --timestamp --identifier io.github.orchard-suite.tender --sign "$$id" dist/tender; fi; \
+		if [ -n "$$id" ]; then codesign --force --timestamp --options runtime --identifier io.github.orchard-suite.tender --sign "$$id" dist/tender; fi; \
 	fi
 
 test:

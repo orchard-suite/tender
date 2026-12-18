@@ -12,7 +12,12 @@ name: Build
 # Windows build in the kit with cgo off. The macOS builds are signed with the
 # Developer ID in the secrets MACOS_SIGNING_P12 (base64 of a .p12) and
 # MACOS_SIGNING_P12_PASSWORD, under one identifier, so a keychain that
-# trusts one release's tender with its key trusts every later one.
+# trusts one release's tender with its key trusts every later one. Then
+# Apple notarizes them, with the App Store Connect API key in the secrets
+# APPLE_API_KEY (base64 of its .p8), APPLE_API_KEY_ID, and
+# APPLE_API_ISSUER: launchd on newer macOS will not start a LaunchAgent
+# whose program is signed but not notarized. A bare program cannot hold a
+# stapled ticket, so macOS looks the ticket up online on first start.
 on:
   workflow_call:
     inputs:
@@ -78,10 +83,36 @@ jobs:
           id=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ {print $2; exit}')
           [ -n "$id" ] || { echo "no Developer ID Application identity in MACOS_SIGNING_P12" >&2; exit 1; }
           for f in dist/tender-darwin-*; do
-            codesign --force --timestamp --identifier io.github.orchard-suite.tender --sign "$id" "$f"
+            codesign --force --timestamp --options runtime --identifier io.github.orchard-suite.tender --sign "$id" "$f"
             codesign --verify --strict --verbose=2 "$f"
           done
           security delete-keychain "$keychain"
+      - name: Notarize
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          set -eu
+          if [ -z "$KEY" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER" ]; then
+            echo "APPLE_API_KEY, APPLE_API_KEY_ID, and APPLE_API_ISSUER must be set" >&2
+            exit 1
+          fi
+          key="$RUNNER_TEMP/notary.p8"
+          printf %s "$KEY" | base64 --decode > "$key"
+          for f in dist/tender-darwin-*; do
+            ditto -c -k "$f" "$RUNNER_TEMP/notarize.zip"
+            xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" --key "$key" --key-id "$KEY_ID" --issuer "$ISSUER" --wait --timeout 20m --output-format json > "$RUNNER_TEMP/notary.json"
+            cat "$RUNNER_TEMP/notary.json"
+            grep -q '"status":"Accepted"' "$RUNNER_TEMP/notary.json" || { echo "$f was not notarized" >&2; exit 1; }
+            rm -f "$RUNNER_TEMP/notarize.zip"
+          done
+          unlink "$key"
+          # Gatekeeper's own answer, as a Mac that installs it will get it.
+          for f in dist/tender-darwin-*; do
+            spctl -a -vv -t exec "$f" 2>&1 | tee "$RUNNER_TEMP/spctl.txt"
+            grep -q 'source=Notarized Developer ID' "$RUNNER_TEMP/spctl.txt" || { echo "$f: Gatekeeper does not see it notarized" >&2; exit 1; }
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: darwin

@@ -170,12 +170,21 @@ again, and prints each run it found and what it did.
 
 An administrator, or the estate's device management, runs it for every
 person instead: `tender install --all-users` writes a LaunchAgent in
-`/Library/LaunchAgents` and starts it for the person at the screen; on
+`/Library/LaunchAgents` and starts it for every person signed in now; on
 Windows, a scheduled task at anyone's logon, for each member of Users,
 started now; on Linux, a user unit in `/etc/systemd/user`, enabled for
 every person at their next sign-in. It takes the place of a person's own
 service, which has the same name. `tender uninstall --all-users` removes
 it.
+
+On macOS, run it as often as you like. A run already on this build is
+left alone, and one on an older build is restarted. Install waits for
+launchd to run Tender in each session and fails, with launchd's own
+reason, when launchd will not; it does not report success while launchd
+drops the job. For each person signed in it prints whether Tender runs and
+how each reader's last send went, so device management's script output
+shows why a machine is silent. Releases are notarized: newer macOS will
+not start a LaunchAgent whose program is signed but not notarized.
 
 ## Enroll, for an estate without device management
 
