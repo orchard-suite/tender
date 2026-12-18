@@ -108,10 +108,11 @@ jobs:
             rm -f "$RUNNER_TEMP/notarize.zip"
           done
           unlink "$key"
-          # Gatekeeper's own answer, as a Mac that installs it will get it.
+          # Apple's ticket for each build, looked up online as a Mac that
+          # starts it will. spctl judges only apps, never a bare program.
           for f in dist/tender-darwin-*; do
-            spctl -a -vv -t exec "$f" 2>&1 | tee "$RUNNER_TEMP/spctl.txt"
-            grep -q 'source=Notarized Developer ID' "$RUNNER_TEMP/spctl.txt" || { echo "$f: Gatekeeper does not see it notarized" >&2; exit 1; }
+            codesign --verify --strict -R="notarized" --check-notarization "$f" || { echo "$f: Apple holds no ticket for it" >&2; exit 1; }
+            echo "$f: notarized"
           done
       - uses: actions/upload-artifact@v7
         with:
