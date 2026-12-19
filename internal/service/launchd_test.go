@@ -274,3 +274,16 @@ func TestNoOneSignedInWritesThePlistOnly(t *testing.T) {
 		t.Errorf("plist %q, calls %v", b, f.calls)
 	}
 }
+
+// launchd writes the job in the line's prefix, not in its message; a
+// reason read from the message alone is always empty.
+func TestLaunchdLinesReadsTheReasonFromTheLog(t *testing.T) {
+	log := "Timestamp               Ty Process[PID:TID]\n" +
+		"2026-12-18 17:35:59.703 E  launchd[1:10291b3] [gui/501/" + Label + " [39865]:] Service could not initialize: Unable to verify trusted spawn, error 0xa1\n" +
+		"2026-12-18 17:35:59.703 Df launchd[1:1028bc7] [gui/501 [100023]:] service inactive: " + Label + "\n" +
+		"2026-12-18 17:35:59.703 E  launchd[1:10291b3] [gui/502/" + Label + " [39866]:] not this person\n"
+	got := launchdLines(log, "gui/501/"+Label)
+	if got != "Service could not initialize: Unable to verify trusted spawn, error 0xa1" {
+		t.Errorf("got %q", got)
+	}
+}

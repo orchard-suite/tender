@@ -277,6 +277,29 @@ func (l launchd) uninstall(domain, path string) error {
 	return nil
 }
 
+// launchdLines keeps, from `log show --style compact`, the last few
+// distinct messages launchd wrote about the job at target.
+func launchdLines(log, target string) string {
+	var said []string
+	for _, line := range strings.Split(log, "\n") {
+		if !strings.Contains(line, "["+target) {
+			continue
+		}
+		i := strings.Index(line, ":] ")
+		if i < 0 {
+			continue
+		}
+		msg := strings.TrimSpace(line[i+3:])
+		if len(said) == 0 || said[len(said)-1] != msg {
+			said = append(said, msg)
+		}
+	}
+	if len(said) > 3 {
+		said = said[len(said)-3:]
+	}
+	return strings.Join(said, "; ")
+}
+
 func orElse(s, d string) string {
 	if s == "" {
 		return d

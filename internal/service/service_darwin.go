@@ -1,7 +1,6 @@
 package service
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
 	"io"
@@ -52,30 +51,17 @@ func started(pid int) (time.Time, error) {
 }
 
 // launchdSaid is launchd's last few lines about the job in the unified
-// log: why it would not spawn the program, when it would not.
+// log: why it would not spawn the program, when it would not. launchd
+// names the job in the line's prefix, "[gui/501/<label> [pid]:]", and the
+// message holds the label in its own words.
 func launchdSaid(target string) string {
+	label := target[strings.LastIndex(target, "/")+1:]
 	out, err := exec.Command("log", "show", "--last", "2m", "--style", "compact",
-		"--predicate", fmt.Sprintf(`process == "launchd" AND eventMessage CONTAINS %q`, target)).Output()
+		"--predicate", fmt.Sprintf(`process == "launchd" AND eventMessage CONTAINS %q`, label)).Output()
 	if err != nil {
 		return ""
 	}
-	var said []string
-	sc := bufio.NewScanner(strings.NewReader(string(out)))
-	for sc.Scan() {
-		line := sc.Text()
-		i := strings.Index(line, target+"]: ")
-		if i < 0 {
-			continue
-		}
-		msg := strings.TrimSpace(line[i+len(target)+3:])
-		if len(said) == 0 || said[len(said)-1] != msg {
-			said = append(said, msg)
-		}
-	}
-	if len(said) > 3 {
-		said = said[len(said)-3:]
-	}
-	return strings.Join(said, "; ")
+	return launchdLines(string(out), target)
 }
 
 func domain() string { return fmt.Sprintf("gui/%d", os.Getuid()) }
