@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.23](https://github.com/orchard-suite/tender/compare/v0.0.22...v0.0.23) (2026-12-19)
+
+### Bug Fixes
+
+* **tender:** read launchd's reason from its log ([3a10705](https://github.com/orchard-suite/tender/commit/3a107051ad965a109a7d02faff8e872329af256d))
+
 ## [0.0.22](https://github.com/orchard-suite/tender/compare/v0.0.21...v0.0.22) (2026-12-18)
 
 ### Bug Fixes
