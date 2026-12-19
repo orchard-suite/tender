@@ -15,9 +15,9 @@ name: Build
 # trusts one release's tender with its key trusts every later one. Then
 # Apple notarizes them, with the App Store Connect API key in the secrets
 # APPLE_API_KEY (base64 of its .p8), APPLE_API_KEY_ID, and
-# APPLE_API_ISSUER: launchd on newer macOS will not start a LaunchAgent
-# whose program is signed but not notarized. A bare program cannot hold a
-# stapled ticket, so macOS looks the ticket up online on first start.
+# APPLE_API_ISSUER, so Gatekeeper accepts the program on any Mac. A bare
+# program cannot hold a stapled ticket, so macOS looks the ticket up
+# online on first start.
 on:
   workflow_call:
     inputs:

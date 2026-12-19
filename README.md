@@ -183,8 +183,12 @@ launchd to run Tender in each session and fails, with launchd's own
 reason, when launchd will not; it does not report success while launchd
 drops the job. For each person signed in it prints whether Tender runs and
 how each reader's last send went, so device management's script output
-shows why a machine is silent. Releases are notarized: newer macOS will
-not start a LaunchAgent whose program is signed but not notarized.
+shows why a machine is silent. Releases are signed and notarized. Newer
+macOS will not start an all-users LaunchAgent that device management has
+not approved: launchd logs "Unable to verify trusted spawn". Approve it
+with a background services profile (`com.apple.servicemanagement`) whose
+rules name the label `io.github.orchard-suite.tender` and the team that
+signs the release.
 
 ## Enroll, for an estate without device management
 
