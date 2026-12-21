@@ -10,11 +10,12 @@ repository. Tender compiles the readers in and owns what they share: the
 identity, the schedule, the saved place, and sending again after a
 failure.
 
-This build carries two readers:
+This build carries three readers:
 
 | Reader | Member | What it reports |
 | --- | --- | --- |
 | `muster` | Muster | Each git checkout's remote, its counts of staged, modified, untracked, and conflicted files, stashes, and worktrees, and each branch's name with how far it is ahead of or behind its upstream |
+| `tally` | Tally | Each agent conversation's tokens by model and minute, the work it belongs to, what it used (skills, commands, and tools by name and count), the turns that started work, and the plugins installed, from Claude Code's transcripts, Ion's conversations, and T3 Code's threads; titles, ids, and counts, never a prompt or a reply. The first report sends the machine's whole history, a part at a time; the reader keeps its place and its unsent parts in the user configuration folder, `tally/reader` |
 | `toolshed` | Toolshed | The machine's host name, each AI agent or assistant app and command line (every copy, its version, and how it was installed, from the installs the OS records), each plugin and the marketplace it came from, the skills and agents placed outside a plugin, and each MCP server a harness is wired to, by name and host |
 
 ## The guarantees
@@ -112,6 +113,9 @@ readers:
   muster:
     address: https://muster.example.com      # no address: the reader is off
     settings: { roots: ["~/source"], ignore: ["node_modules"] }
+  tally:
+    address: https://tally.example.com
+    settings: { route: ai.example.com }        # only the work this AI gateway served; or except:, or neither
   toolshed:
     address: https://toolshed.example.com
     settings: { clis: [hedge] }               # more command lines to look for
