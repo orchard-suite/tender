@@ -24,6 +24,7 @@ import (
 	"github.com/orchard-suite/tender/internal/logfile"
 	"github.com/orchard-suite/tender/internal/reader"
 	"github.com/orchard-suite/tender/internal/readers/muster"
+	"github.com/orchard-suite/tender/internal/readers/tally"
 	"github.com/orchard-suite/tender/internal/readers/toolshed"
 	"github.com/orchard-suite/tender/internal/state"
 )
@@ -34,6 +35,7 @@ var Version = "dev"
 // Readers are the readers this build carries, by name.
 var Readers = map[string]reader.Reader{
 	muster.Reader{}.Name():   muster.Reader{},
+	tally.Reader{}.Name():    tally.Reader{},
 	toolshed.Reader{}.Name(): toolshed.Reader{},
 }
 
