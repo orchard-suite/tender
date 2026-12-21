@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.24](https://github.com/orchard-suite/tender/compare/v0.0.23...v0.0.24) (2026-12-21)
+
+### Features
+
+* **tender:** carry tally's agent-work reader ([c3f6d35](https://github.com/orchard-suite/tender/commit/c3f6d35820b6febea244abc82ccd960bc24b3f1f))
+
 ## [0.0.23](https://github.com/orchard-suite/tender/compare/v0.0.22...v0.0.23) (2026-12-19)
 
 ### Bug Fixes
