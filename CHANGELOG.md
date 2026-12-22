@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.26](https://github.com/orchard-suite/tender/compare/v0.0.25...v0.0.26) (2026-12-22)
+
+### Bug Fixes
+
+* **tender:** carry tally v1.25.3, which counts a fork once ([e52cc36](https://github.com/orchard-suite/tender/commit/e52cc36861904ed0e2537def64ef27d8d516d2f6))
+
 ## [0.0.25](https://github.com/orchard-suite/tender/compare/v0.0.24...v0.0.25) (2026-12-22)
 
 ### Features
