@@ -8,8 +8,12 @@ name: Build
 # so a machine or an estate's forge can verify it and install it with no
 # GitHub credential.
 #
-# macOS builds here, on a Mac: the keychain is reached through cgo. Linux and
-# Windows build in the kit with cgo off. The macOS builds are signed with the
+# macOS and Windows build here, on a Mac, because each carries Microsoft's
+# sign-in library (MSALRuntime), fetched from the wheels pinned in
+# scripts/msalruntime.txt: macOS with cgo, for the keychain, and Windows
+# with cgo off. Linux builds in the kit with cgo off and carries none. The
+# macOS library is signed with the same Developer ID as tender, so the
+# hardened runtime lets tender load it. The macOS builds are signed with the
 # Developer ID in the secrets MACOS_SIGNING_P12 (base64 of a .p12) and
 # MACOS_SIGNING_P12_PASSWORD, under one identifier, so a keychain that
 # trusts one release's tender with its key trusts every later one. Then
@@ -36,7 +40,7 @@ permissions:
   id-token: write
 
 jobs:
-  darwin:
+  signin:
     runs-on: macos-latest
     permissions:
       contents: read
@@ -47,18 +51,7 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-      - name: Build
-        run: |
-          set -eu
-          version=$(cat VERSION)
-          mkdir -p dist
-          for arch in arm64 amd64; do
-            CGO_ENABLED=1 GOOS=darwin GOARCH=$arch go build -trimpath \
-              -ldflags "-s -w -X github.com/orchard-suite/tender/internal/cli.Version=${version}" \
-              -o "dist/tender-darwin-$arch" ./cmd/tender
-          done
-          file dist/*
-      - name: Sign with the Developer ID
+      - name: Build and sign with the Developer ID
         env:
           P12: ${{ secrets.MACOS_SIGNING_P12 }}
           P12_PASSWORD: ${{ secrets.MACOS_SIGNING_P12_PASSWORD }}
@@ -82,6 +75,18 @@ jobs:
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           id=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ {print $2; exit}')
           [ -n "$id" ] || { echo "no Developer ID Application identity in MACOS_SIGNING_P12" >&2; exit 1; }
+          SIGN_ID="$id" scripts/msalruntime.sh darwin/arm64 darwin/amd64 windows/amd64 windows/arm64
+          version=$(cat VERSION)
+          mkdir -p dist
+          for arch in arm64 amd64; do
+            CGO_ENABLED=1 GOOS=darwin GOARCH=$arch go build -trimpath \
+              -ldflags "-s -w -X github.com/orchard-suite/tender/internal/cli.Version=${version}" \
+              -o "dist/tender-darwin-$arch" ./cmd/tender
+            CGO_ENABLED=0 GOOS=windows GOARCH=$arch go build -trimpath \
+              -ldflags "-s -w -X github.com/orchard-suite/tender/internal/cli.Version=${version}" \
+              -o "dist/tender-windows-$arch.exe" ./cmd/tender
+          done
+          file dist/*
           for f in dist/tender-darwin-*; do
             codesign --force --timestamp --options runtime --identifier io.github.orchard-suite.tender --sign "$id" "$f"
             codesign --verify --strict --verbose=2 "$f"
@@ -116,11 +121,11 @@ jobs:
           done
       - uses: actions/upload-artifact@v7
         with:
-          name: darwin
+          name: signin
           path: dist/
 
   program:
-    needs: darwin
+    needs: signin
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -133,10 +138,10 @@ jobs:
           image: ghcr.io/orchard-suite/tender
           name: tender
           package: ./cmd/tender
-          targets: linux/amd64 linux/arm64 windows/amd64 windows/arm64
+          targets: linux/amd64 linux/arm64
           version-var: github.com/orchard-suite/tender/internal/cli.Version
           prefix: cli-
           artifact-type: application/vnd.orchard-suite.tender.v1
-          with: darwin
+          with: signin
           release-assets: 'true'
           sign-sums: 'true'

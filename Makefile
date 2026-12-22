@@ -2,7 +2,7 @@ PREFIX  ?= $(HOME)/.local
 VERSION := $(shell cat VERSION)
 LDFLAGS := -s -w -X github.com/orchard-suite/tender/internal/cli.Version=$(VERSION)
 
-.PHONY: install build test check land
+.PHONY: install build lib test check land
 
 # The default: build tender and install it. When this user's service is
 # installed, it is installed again, so it runs the new build.
@@ -14,14 +14,19 @@ install: build
 		"$(PREFIX)/bin/tender" install; \
 	fi
 
+# The Developer ID on this Mac, when it has one.
+SIGN_ID := $(shell [ "$$(uname)" = Darwin ] && security find-identity -v -p codesigning 2>/dev/null | awk '/Developer ID Application/ {print $$2; exit}')
+
 # On a Mac with a Developer ID, the build is signed the way a release is, so
-# the keychain keeps trusting it with the device key.
-build:
+# the keychain keeps trusting it with the device key, and it carries the
+# sign-in library signed with the same ID, so the hardened runtime loads it.
+build: lib
 	go build -trimpath -ldflags "$(LDFLAGS)" -o dist/tender ./cmd/tender
-	@if [ "$$(uname)" = Darwin ]; then \
-		id=$$(security find-identity -v -p codesigning 2>/dev/null | awk '/Developer ID Application/ {print $$2; exit}'); \
-		if [ -n "$$id" ]; then codesign --force --timestamp --options runtime --identifier io.github.orchard-suite.tender --sign "$$id" dist/tender; fi; \
-	fi
+	@if [ -n "$(SIGN_ID)" ]; then codesign --force --timestamp --options runtime --identifier io.github.orchard-suite.tender --sign "$(SIGN_ID)" dist/tender; fi
+
+# The sign-in library for this machine's platform, where Tender has one.
+lib:
+	@case "$$(go env GOOS)" in darwin|windows) SIGN_ID="$(SIGN_ID)" scripts/msalruntime.sh "$$(go env GOOS)/$$(go env GOARCH)" ;; esac
 
 test:
 	go test ./...

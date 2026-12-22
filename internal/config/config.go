@@ -24,6 +24,51 @@ const FileName = "tender.yaml"
 type Config struct {
 	Identity Identity          `yaml:"identity"`
 	Readers  map[string]Reader `yaml:"readers"`
+	SignIn   SignIn            `yaml:"signin"`
+}
+
+// SignIn says how tender token asks the operating system's sign-in broker
+// for the person's token: the identity provider's authority, the public
+// client the estate registered for its machines, and the scopes of each
+// service by the name a program asks for it.
+type SignIn struct {
+	Authority string            `yaml:"authority"`
+	Client    string            `yaml:"client"`
+	Redirect  string            `yaml:"redirect"`
+	Services  map[string]string `yaml:"services"`
+}
+
+// Set reports whether the sign-in names anything.
+func (s SignIn) Set() bool {
+	return s.Authority != "" || s.Client != "" || s.Redirect != "" || len(s.Services) > 0
+}
+
+// Scopes are a service's scopes, space separated in the file.
+func (s SignIn) Scopes(service string) ([]string, bool) {
+	v, ok := s.Services[service]
+	if !ok {
+		return nil, false
+	}
+	return strings.Fields(v), true
+}
+
+func (s SignIn) check() error {
+	if !s.Set() {
+		return nil
+	}
+	if s.Authority == "" || s.Client == "" {
+		return errors.New("signin needs an authority and a client")
+	}
+	u, err := url.Parse(s.Authority)
+	if err != nil || u.Scheme != "https" || u.Host == "" {
+		return fmt.Errorf("signin authority %q must be an https URL", s.Authority)
+	}
+	for name, scopes := range s.Services {
+		if len(strings.Fields(scopes)) == 0 {
+			return fmt.Errorf("signin service %s names no scope", name)
+		}
+	}
+	return nil
 }
 
 // Identity says which certificate and key Tender signs with. Issuer picks
@@ -74,6 +119,9 @@ func Parse(b []byte) (*Config, error) {
 	}
 	if c.Identity.Files() && (c.Identity.Key == "" || c.Identity.Cert == "") {
 		return nil, errors.New("tender.yaml: identity needs both key and cert, or neither")
+	}
+	if err := c.SignIn.check(); err != nil {
+		return nil, fmt.Errorf("tender.yaml: %w", err)
 	}
 	for name, r := range c.Readers {
 		if r.Address == "" {

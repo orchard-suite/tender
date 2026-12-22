@@ -18,6 +18,8 @@ machines, not a member.
 | `internal/stepca` | The one certificate authority Tender knows: step-ca, with OIDC sign-in and bearer-token renewal |
 | `internal/stepca/stepcatest` | A step-ca for tests that checks renewal tokens as step-ca does |
 | `internal/runlock` | One `tender run` per person: the newest takes over |
+| `internal/signin` | `tender token`'s broker port: the request, the token, and the error for no broker |
+| `internal/signin/msalruntime` | The broker over Microsoft's MSALRuntime: dlopen through cgo on macOS, `LoadDLL` on Windows, the library embedded from `lib/` |
 | `internal/reader` | The reader interface and the 512-byte string limit |
 | `internal/readers/<name>` | One adapter per member's reader module |
 | `internal/state`, `internal/config`, `internal/logfile` | The state file, `tender.yaml` and its paths, the JSON log |
@@ -30,7 +32,11 @@ machines, not a member.
 - The wire is fixed with the members that read it: the assertion's header
   and claims, the ask and post bodies, and the reader interface. Change
   them only with the door and the members.
-- Tender only reports. Never add a command, a query, or a self-update.
+- Tender only reports. Never add a way for a member or anything off the
+  machine to send it a command or a query, and never a self-update.
+  `tender token` serves the person's own programs on the machine and
+  sends nothing.
+- `tender token` prints the token alone on stdout and never logs it.
 - A reader's report goes through `reader.Encode`; nothing posts around it.
 - A new member's reader is a module in that member's repository, added
   here as an adapter in `internal/readers/` and one line in
@@ -66,6 +72,14 @@ key by its hash. `mackms` needs cgo, so macOS builds with cgo on a Mac;
 Linux and Windows build with cgo off. The Secure Enclave needs a build
 signed with the keychain entitlement; without it, enrollment makes the key
 in the login keychain.
+
+## Sign-in library
+
+MSALRuntime comes from the `pymsalruntime` wheels on PyPI, pinned by
+sha256 in `scripts/msalruntime.txt`. To move to a newer one, change the
+URLs and hashes there and run `make build`. The library is never kept in
+git. The broker on macOS answers a program outside an app bundle on
+`msauth.com.msauth.unsignedapp://auth`; the estate's client must list it.
 
 ## Check
 
