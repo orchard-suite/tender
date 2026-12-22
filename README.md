@@ -158,9 +158,13 @@ signin:
   client: <the public client the estate registered for its machines>
   # redirect: the broker's default (macOS: msauth.com.msauth.unsignedapp://auth)
   services:                                  # name: scopes, space separated
-    gateway: api://ai.example.com/.default
-    vantage: api://vantage.example.com/access
+    https://ai.example.com: api://ai.example.com/.default
+    https://vantage.example.com: api://vantage.example.com/access
 ```
+
+Name a service by its origin. The suite's plugins ask Tender for the
+origin they connect to, so a token only goes to a service the estate
+named for it.
 
 The machine's `signin`, when it names one, wins whole. The client is a
 public client with the broker's redirect URIs, consented to each service's
