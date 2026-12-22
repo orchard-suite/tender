@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.25](https://github.com/orchard-suite/tender/compare/v0.0.24...v0.0.25) (2026-12-22)
+
+### Features
+
+* **tender:** print the person's token from the os broker ([b6ec32e](https://github.com/orchard-suite/tender/commit/b6ec32e417ac9a1ab64f351fb45009b9b4298d73))
+
 ## [0.0.24](https://github.com/orchard-suite/tender/compare/v0.0.23...v0.0.24) (2026-12-21)
 
 ### Features
