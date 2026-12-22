@@ -22,7 +22,8 @@ This build carries three readers:
 
 - **Reports only.** Tender asks a member one question and sends one
   report. Nothing sends Tender a command or a query, and it never writes
-  to a catalog.
+  to a catalog. `tender token` answers only the person's own programs on
+  the machine, and sends nothing anywhere.
 - **Names and counts.** Tender refuses to send a report whose JSON holds
   a string longer than 512 bytes, and logs which reader it refused. A
   reader never sends a file's name or contents, a path above a folder, a
@@ -138,6 +139,35 @@ readers:
   hold the intermediates after the device certificate. With neither set
   on Linux, it reads `device.key` and `device.crt` in its state folder.
 - A changed `tender.yaml` takes effect within five minutes.
+
+### Sign-in
+
+`tender token <service>` prints the person's own short-lived token for a
+service, from the operating system's sign-in broker: the Enterprise SSO
+extension on macOS and the Web Account Manager on Windows. The broker
+signs the person in silently, with the sign-in the device already holds,
+so the identity provider's conditional access sees the device behind every
+token. A program on the machine calls it in place of a key kept in a file:
+a model tool's credential helper, or a plugin's header script. It prints
+the token alone and logs the service and when the token ends, never the
+token.
+
+```yaml
+signin:
+  authority: https://login.microsoftonline.com/<tenant id>
+  client: <the public client the estate registered for its machines>
+  # redirect: the broker's default (macOS: msauth.com.msauth.unsignedapp://auth)
+  services:                                  # name: scopes, space separated
+    gateway: api://ai.example.com/.default
+    vantage: api://vantage.example.com/access
+```
+
+The machine's `signin`, when it names one, wins whole. The client is a
+public client with the broker's redirect URIs, consented to each service's
+scopes. Tender carries Microsoft's MSALRuntime library (MIT) for macOS
+and Windows, writes it to its state folder under its own hash the first
+time, and loads it from there. Linux has no broker Tender reaches; the
+command says so.
 
 ## Install
 
@@ -267,6 +297,7 @@ What an estate sets on its step-ca:
 | `tender status` | Print the identity (issuer, subject, expiry), the readers, and how each last went |
 | `tender enroll --ca <url>` | Sign in and get a device certificate from the estate's step-ca |
 | `tender renew [--force]` | Renew the certificate Tender enrolled |
+| `tender token <service>` | Print the person's token for a service `signin` names, from the OS sign-in broker |
 | `tender install`, `tender uninstall` | Add or remove this user's service |
 | `tender version` | Print the version |
 
@@ -288,6 +319,14 @@ unsigned build would ask again after each update, and wait for an answer.
 The release reads the Developer ID from the repository secrets
 `MACOS_SIGNING_P12` (the `.p12`, base64) and `MACOS_SIGNING_P12_PASSWORD`.
 `make` signs the same way when the Mac it runs on holds a Developer ID.
+
+The sign-in library is fetched at build time, never kept in git:
+`scripts/msalruntime.sh` takes each platform's library from the
+`pymsalruntime` wheel pinned in `scripts/msalruntime.txt`, checks the
+wheel's sha256, and on macOS signs the library again with the same
+Developer ID, so the hardened runtime lets tender load it. `make` fetches
+this machine's; the release fetches macOS's and Windows's and builds both
+on the Mac. A build without it answers `tender token` with no broker.
 
 ## License
 

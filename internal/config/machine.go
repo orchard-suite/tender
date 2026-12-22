@@ -35,11 +35,15 @@ func MachinePath() string {
 // Merge lays a person's config under the machine's. The machine's
 // identity, when it names one, and every reader it names win whole; the
 // person keeps their own identity where the machine names none, and the
-// readers the machine does not name.
+// readers the machine does not name. The machine's sign-in, when it names
+// one, wins whole too.
 func Merge(machine, person *Config) *Config {
-	out := &Config{Identity: person.Identity, Readers: map[string]Reader{}}
+	out := &Config{Identity: person.Identity, Readers: map[string]Reader{}, SignIn: person.SignIn}
 	if machine.Identity != (Identity{}) {
 		out.Identity = machine.Identity
+	}
+	if machine.SignIn.Set() {
+		out.SignIn = machine.SignIn
 	}
 	for name, r := range person.Readers {
 		out.Readers[name] = r

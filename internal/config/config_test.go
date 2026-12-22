@@ -67,6 +67,9 @@ func TestRefusals(t *testing.T) {
 		"unknown field":      "identity:\n  isuer: x\n",
 		"not a url":          "readers:\n  muster:\n    address: muster.example.com\n",
 		"credentials in url": "readers:\n  muster:\n    address: https://a:b@muster.example.com\n",
+		"signin, no client":  "signin:\n  authority: https://login.example.com/acme\n",
+		"signin, http":       "signin:\n  authority: http://login.example.com/acme\n  client: c\n",
+		"signin, no scope":   "signin:\n  authority: https://login.example.com/acme\n  client: c\n  services: {gateway: \" \"}\n",
 	} {
 		if _, err := config.Parse([]byte(doc)); err == nil {
 			t.Errorf("%s: accepted", name)
@@ -116,5 +119,35 @@ readers:
 	}
 	if c := config.Merge(&config.Config{}, person); c.Identity.Issuer != "CN=Mine" {
 		t.Errorf("with no machine identity, the person's stands, got %q", c.Identity.Issuer)
+	}
+}
+
+func TestSignIn(t *testing.T) {
+	machine, err := config.Parse([]byte(`
+signin:
+  authority: https://login.example.com/acme
+  client: 11111111-2222-3333-4444-555555555555
+  services:
+    gateway: api://gateway.example.com/.default
+    hub: api://hub.example.com/access offline_access
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := machine.SignIn.Scopes("hub"); !ok || len(got) != 2 || got[1] != "offline_access" {
+		t.Errorf("hub scopes = %v %v", got, ok)
+	}
+	if _, ok := machine.SignIn.Scopes("nope"); ok {
+		t.Error("a service the file does not name has scopes")
+	}
+	person, err := config.Parse([]byte("signin:\n  authority: https://login.example.com/mine\n  client: mine\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := config.Merge(machine, person); c.SignIn.Client != machine.SignIn.Client || len(c.SignIn.Services) != 2 {
+		t.Errorf("the machine's sign-in wins whole, got %+v", c.SignIn)
+	}
+	if c := config.Merge(&config.Config{}, person); c.SignIn.Client != "mine" {
+		t.Errorf("with no machine sign-in, the person's stands, got %+v", c.SignIn)
 	}
 }

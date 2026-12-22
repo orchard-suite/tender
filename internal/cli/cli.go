@@ -40,7 +40,7 @@ var Readers = map[string]reader.Reader{
 }
 
 const usage = `Tender is the device agent. It reports names and counts from this machine to
-the members an estate names, and takes no commands.
+the members an estate names, and takes no commands from them.
 
 Usage:
   tender run         ask, read, and send for every reader, on the members' schedules
@@ -55,6 +55,10 @@ Usage:
                      --all-users, as an administrator, for every person
   tender uninstall [--all-users]
                      remove the service
+  tender token <service>
+                     print the person's token for a service the estate names,
+                     from this machine's sign-in broker, for a program here
+                     to send as them
   tender version     print the version (also --version)
 
 Files:
@@ -83,6 +87,8 @@ func Main(args []string) int {
 		run = cmdEnroll
 	case "renew":
 		run = cmdRenew
+	case "token":
+		run = cmdToken
 	case "install", "uninstall":
 		all, err := allUsers(cmd, rest)
 		if err != nil {
