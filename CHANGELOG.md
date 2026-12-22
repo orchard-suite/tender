@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.27](https://github.com/orchard-suite/tender/compare/v0.0.26...v0.0.27) (2026-12-22)
+
+### Bug Fixes
+
+* **tender:** build the macos release on an intel runner ([90af588](https://github.com/orchard-suite/tender/commit/90af58804668d0d870ee7742812b297f1d8b2cd6))
+
 ## [0.0.26](https://github.com/orchard-suite/tender/compare/v0.0.25...v0.0.26) (2026-12-22)
 
 ### Bug Fixes
