@@ -40,8 +40,8 @@ github.com/orchard-suite/muster/reader v1.0.0 h1:1UtpRruLcvdFi8a9CVaQHcEFu3asy0A
 github.com/orchard-suite/muster/reader v1.0.0/go.mod h1:tgnzFxSQs7rIIUssd1YuIBP/xzL2FYFdijZ/XtHs/+s=
 github.com/orchard-suite/platformkit/v3 v3.15.0 h1:/9r87FDvWbbtET+yT6LnGUqDyuSPB9I33nRleqWFBdE=
 github.com/orchard-suite/platformkit/v3 v3.15.0/go.mod h1:U6iNh74VXtexjohgl/7rUQf6XurBMpOm49vyjLDCbSk=
-github.com/orchard-suite/tally v1.25.0 h1:dvQ15sdDRPCxXRPq4w12CgMyJTbtq7bMy4dmnJ/NQcc=
-github.com/orchard-suite/tally v1.25.0/go.mod h1:2T309hpCRMvcmYP6j1dgeGWmUgJvnlviJG46YMLLM64=
+github.com/orchard-suite/tally v1.25.3 h1:ntPT7NbinSStaH4XQ+ntsIpgJSwhjWgE/vwWofFCq7c=
+github.com/orchard-suite/tally v1.25.3/go.mod h1:2T309hpCRMvcmYP6j1dgeGWmUgJvnlviJG46YMLLM64=
 github.com/orchard-suite/toolshed/reader v0.0.3 h1:FmmTjqpp1u/EIDyksINTrNEDqxw7rF5eA8oEFNdPWoU=
 github.com/orchard-suite/toolshed/reader v0.0.3/go.mod h1://7Lm9xjKlVu1S4sBzV2/jNa6D+mi2GElCjrXqn2fCA=
 github.com/pkg/errors v0.9.1 h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=
