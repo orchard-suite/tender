@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/orchard-suite/muster/reader v1.0.0
 	github.com/orchard-suite/platformkit/v3 v3.15.0
-	github.com/orchard-suite/tally v1.25.0
+	github.com/orchard-suite/tally v1.25.3
 	github.com/orchard-suite/toolshed/reader v0.0.3
 	go.step.sm/crypto v0.92.1
 	golang.org/x/sys v0.50.0
