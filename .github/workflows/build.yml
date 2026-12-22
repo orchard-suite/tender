@@ -41,7 +41,9 @@ permissions:
 
 jobs:
   signin:
-    runs-on: macos-latest
+    # GitHub keeps too few Apple silicon runners to take a release job
+    # reliably; an Intel Mac builds both architectures, cgo included.
+    runs-on: macos-15-intel
     permissions:
       contents: read
     steps:
