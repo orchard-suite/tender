@@ -4,14 +4,15 @@
 # each person's machine, serves nothing, and posts its readers' reports to
 # the members that take them.
 service: github/orchard-suite/tender
+program: tender
 consumes:
 - github/orchard-suite/muster/tender
 - github/orchard-suite/toolshed/tender
-# Product areas and features (decision 1011): what Tender lets people and
+# Domains and features (decision 1011): what Tender lets people and
 # agents do, each feature with every door to it. Its doors are its commands
 # and its readers, each reader a read pass by name. It has no API, pages,
 # agent tools, or usage events.
-areas:
+domains:
 - id: reporting
   title: Reporting
 - id: setup
@@ -19,44 +20,44 @@ areas:
 features:
 - id: reporting
   title: Reporting to members
-  area: reporting
+  domain: reporting
   status: released
   surfaces:
     commands: [tender run, tender once]
 - id: checkout-report
   title: Checkout report
-  area: reporting
+  domain: reporting
   status: released
   surfaces:
     jobs: [muster]
 - id: agent-tooling-report
   title: Agent tooling report
-  area: reporting
+  domain: reporting
   status: released
   surfaces:
     jobs: [toolshed]
 - id: status
   title: Status
-  area: reporting
+  domain: reporting
   status: released
   surfaces:
     commands: [tender status]
 - id: enrollment
   title: Enrollment
-  area: setup
+  domain: setup
   status: released
   surfaces:
     commands: [tender enroll, tender renew]
 - id: user-service
   title: User service
-  area: setup
+  domain: setup
   status: released
   surfaces:
     commands: [tender install, tender uninstall]
 # Plumbing: what the binary says about itself.
 - id: version
   title: Version and help
-  area: setup
+  domain: setup
   status: released
   surfaces:
     commands: [tender version, tender help]
