@@ -42,11 +42,14 @@ var Readers = map[string]reader.Reader{
 }
 
 const usage = `Tender is the device agent. It reports names and counts from this machine to
-the members an estate names, and takes no commands from them.
+the members an estate names, and takes no commands from them. Where the
+estate asks for it, it keeps this machine on its person's tools, from a list
+the estate signed.
 
 Usage:
-  tender run         ask, read, and send for every reader, on the members' schedules
-  tender once        ask, read, and send for every reader now, and print what it sent
+  tender run         ask, read, and send for every reader, on the members' schedules,
+                     and keep the person's tools
+  tender once        do all of that once now, and print what it did
   tender status      print the identity, the readers, and how each last went
   tender enroll --ca <url> [--fingerprint <sha256>] [--provisioner <name>] [--email <address>]
                      sign in and get a device certificate from the estate's authority

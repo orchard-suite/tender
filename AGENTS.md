@@ -21,6 +21,7 @@ machines, not a member.
 | `internal/signin` | `tender token`'s broker port: the request, the token, and the error for no broker |
 | `internal/signin/msalruntime` | The broker over Microsoft's MSALRuntime: dlopen through cgo on macOS, `LoadDLL` on Windows, the library embedded from `lib/` |
 | `internal/reader` | The reader interface and the 512-byte string limit |
+| `internal/kept` | Keeping the person's tools from the estate's signed list, and what Claude Code starts with |
 | `internal/readers/<name>` | One adapter per member's reader module |
 | `internal/state`, `internal/config`, `internal/logfile` | The state file, `tender.yaml` and its paths, the JSON log |
 | `internal/service` | The LaunchAgent, systemd user unit, and scheduled task |
@@ -32,8 +33,13 @@ machines, not a member.
 - The wire is fixed with the members that read it: the assertion's header
   and claims, the ask and post bodies, and the reader interface. Change
   them only with the door and the members.
-- Tender only reports. Never add a way for a member or anything off the
-  machine to send it a command or a query, and never a self-update.
+- Never add a way for a member or anything off the machine to send Tender
+  a command or a query. It asks, on its own schedule.
+- Tender installs only what a list signed by the estate's key names
+  (`internal/kept`). The key comes from this machine's settings, never from
+  a member. What goes where is Toolshed's, in its reader's `keep` package.
+- `claude-policy` reads the disk alone, never the network, and always exits
+  0 with an answer: Claude Code does not start when it fails.
   `tender token` serves the person's own programs on the machine and
   sends nothing.
 - `tender token` prints the token alone on stdout and never logs it.

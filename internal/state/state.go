@@ -17,6 +17,18 @@ const FileName = "state.json"
 // State is the whole state file.
 type State struct {
 	Readers map[string]*Reader `json:"readers"`
+	Kept    *Kept              `json:"kept,omitempty"` // the last pass over this machine's tools
+}
+
+// Kept is how the last pass over this machine's tools went, where Tender
+// keeps them.
+type Kept struct {
+	At     time.Time `json:"at"`
+	LastOK time.Time `json:"last_ok,omitzero"`
+	Held   int       `json:"held"`           // how many the person holds
+	Got    []string  `json:"got,omitempty"`  // what came in this pass, by id
+	Gone   []string  `json:"gone,omitempty"` // what went
+	Error  string    `json:"error,omitempty"`
 }
 
 // Reader is one reader's place.

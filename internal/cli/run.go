@@ -11,6 +11,7 @@ import (
 
 	"github.com/orchard-suite/tender/internal/agent"
 	"github.com/orchard-suite/tender/internal/config"
+	"github.com/orchard-suite/tender/internal/kept"
 	"github.com/orchard-suite/tender/internal/reader"
 	"github.com/orchard-suite/tender/internal/runlock"
 	"github.com/orchard-suite/tender/internal/service"
@@ -50,7 +51,8 @@ func cmdRun(ctx context.Context, e *env, args []string) error {
 	keys := &keyring{cfg: cfg.Identity, stateDir: e.paths.State, now: e.now}
 	a := e.newAgent(cfg, st, keys)
 	e.log.Info("tender started", "readers", len(a.Endpoints), "config", e.paths.Config)
-	var lastRenewCheck time.Time
+	var lastRenewCheck, lastKept time.Time
+	mine := thisBuild()
 	for {
 		if c, s, err := e.loadConfigStamp(); err != nil {
 			e.log.Warn("config not reloaded", "error", err.Error())
@@ -68,13 +70,27 @@ func cmdRun(ctx context.Context, e *env, args []string) error {
 				keys.forget()
 			}
 		}
+		// Tools first: the report that follows says what is now there.
+		if e.now().Sub(lastKept) >= kept.Every {
+			lastKept = e.now()
+			e.keepTools(ctx, cfg, st, keys)
+		}
 		next := a.Tick(ctx)
 		if err := state.Save(e.statePath(), st); err != nil {
 			e.log.Warn("state not saved", "error", err.Error())
 		}
+		if mine.replaced(e.now()) {
+			e.log.Info("a new build is in place, so this run becomes it")
+			err := startAgain(mine.path)
+			e.log.Warn("still on the old build", "error", err.Error())
+			mine = thisBuild()
+		}
 		wait := maxSleep
+		if st.Kept != nil {
+			wait = max(lastKept.Add(kept.Every).Sub(e.now()), time.Second)
+		}
 		if !next.IsZero() {
-			wait = min(max(next.Sub(e.now()), time.Second), maxSleep)
+			wait = min(max(next.Sub(e.now()), time.Second), wait)
 		}
 		select {
 		case <-ctx.Done():
@@ -116,11 +132,16 @@ func cmdOnce(ctx context.Context, e *env, args []string) error {
 		fmt.Fprintln(e.out, "No reader has an address; nothing to send.")
 		return nil
 	}
+	e.keepTools(ctx, cfg, st, keys)
 	results := a.Once(ctx)
 	if err := state.Save(e.statePath(), st); err != nil {
 		return fmt.Errorf("save the state: %w", err)
 	}
 	failed := false
+	if st.Kept != nil {
+		fmt.Fprintf(e.out, "%-8s %s\n", "tools", describeKept(*st.Kept))
+		failed = st.Kept.Error != ""
+	}
 	for _, name := range sortedNames(results) {
 		fmt.Fprintf(e.out, "%-8s %s\n", name, describe(results[name]))
 		if r := results[name]; r.Outcome != agent.Sent && r.Outcome != agent.Declined {
@@ -128,7 +149,7 @@ func cmdOnce(ctx context.Context, e *env, args []string) error {
 		}
 	}
 	if failed {
-		return fmt.Errorf("not every reader sent")
+		return fmt.Errorf("not everything went well")
 	}
 	return nil
 }

@@ -84,6 +84,12 @@ func cmdStatus(_ context.Context, e *env, args []string) error {
 			fmt.Fprintf(w, "           next     %s\n", localTime(rs.NextDue))
 		}
 	}
+	if k := st.Kept; k != nil {
+		fmt.Fprintf(w, "\nTools Tender keeps\n  last     %s, %s\n", localTime(k.At), describeKept(*k))
+		if !k.LastOK.IsZero() {
+			fmt.Fprintf(w, "  last ok  %s\n", localTime(k.LastOK))
+		}
+	}
 	fmt.Fprintf(w, "\nConfig %s\nLogs   %s\n", e.paths.Config, e.paths.Logs)
 	return nil
 }

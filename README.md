@@ -2,8 +2,9 @@
 
 Tender is the device agent of the Orchard suite. It runs on a person's
 machine, as that person, and reports what only the machine can see to the
-members an estate names. A tender is the small boat that carries things
-between a ship and the shore.
+members an estate names. Where the estate asks for it, it also keeps the
+machine on its person's tools. A tender is the small boat that carries
+things between a ship and the shore.
 
 Each member owns its reader, a small module in the member's own
 repository. Tender compiles the readers in and owns what they share: the
@@ -21,10 +22,14 @@ This build carries four readers:
 
 ## The guarantees
 
-- **Reports only.** Tender asks a member one question and sends one
+- **No commands.** Tender asks a member one question and sends one
   report. Nothing sends Tender a command or a query, and it never writes
   to a catalog. `tender token` answers only the person's own programs on
   the machine, and sends nothing anywhere.
+- **It installs only what the estate signed.** Tender keeps a machine's
+  tools only where its own settings hold the estate's public key, and only
+  from a list signed with that key, each file checked against the list's
+  digest. Toolshed says who holds a tool. It cannot say what a tool is.
 - **Names and counts.** Tender refuses to send a report whose JSON holds
   a string longer than 512 bytes, and logs which reader it refused. A
   reader never sends a file's name or contents, a path above a folder, a
@@ -36,7 +41,9 @@ This build carries four readers:
 - **The key stays put.** Tender signs with the key in the operating
   system's store and never copies it out. Where there is no store, it
   uses a key file only its user can read.
-- **No self-update.** Whatever installed Tender installs its next release.
+- **It never picks its own release.** Whatever installed Tender installs its
+  next one: device management, a person, or the signed list, when that names
+  Tender. A run that finds a new build in its place becomes it.
 
 ## How a request is proven
 
@@ -120,7 +127,9 @@ readers:
     settings: { route: ai.example.com }        # only the work this AI gateway served; or except:, or neither
   toolshed:
     address: https://toolshed.example.com
-    settings: { clis: [hedge] }               # more command lines to look for
+    settings:
+      clis: [hedge]                           # more command lines to look for
+      keep: { keys: ["<public key>"] }        # keep the person's tools; see below
   vantage:
     address: https://vantage.example.com      # takes no settings
 ```
@@ -142,6 +151,39 @@ readers:
   hold the intermediates after the device certificate. With neither set
   on Linux, it reads `device.key` and `device.crt` in its state folder.
 - A changed `tender.yaml` takes effect within five minutes.
+
+### Keep the person's tools
+
+With a key under the toolshed reader's `keep`, Tender asks Toolshed every
+three minutes which tools its person holds. It gets the missing ones, takes
+away the ones that are no longer theirs, and does nothing else. `keys` are
+the estate's public keys, P-256, as PEM or the base64 inside it; two are for
+the time one replaces the other. `bin` names another folder for command
+lines.
+
+| Tool | Where it goes |
+| --- | --- |
+| Claude Code plugin | Tender's own marketplace, `toolshed`, in its state folder |
+| Skill, agent | The harness's folder, such as `~/.claude/skills`; a person's own of the same name is moved beside, to `skills-replaced` |
+| Command line | macOS: `/usr/local/toolshed/bin` when device management made it for the person, else `~/.local/bin`. Linux: `~/.local/bin`. Windows: `%LOCALAPPDATA%\Toolshed\bin`, which Tender puts on the person's PATH |
+
+A machine that cannot reach Toolshed goes on with what it has. Tender
+leaves alone everything it did not put there, but for a skill an estate's
+installer marked as its own.
+
+Claude Code starts with the person's plugins because its managed settings
+name Tender as the program to ask, under the name `claude-policy`:
+
+```json
+{ "policyHelper": { "path": "/usr/local/bin/claude-policy", "timeoutMs": 10000, "refreshIntervalMs": 60000 } }
+```
+
+`claude-policy` is a copy of `tender`, or a link to it. It reads what is on
+the disk and never the network, and answers with the managed settings that
+named it plus the person's plugins. An open conversation asks again each
+minute. Claude Code does not start when that program is missing, so an
+installer names it only once it is there and answers. Whatever is wrong,
+`claude-policy` answers `{}`, and the estate's settings apply as they are.
 
 ### Sign-in
 
@@ -299,9 +341,9 @@ What an estate sets on its step-ca:
 
 | Command | What it does |
 | --- | --- |
-| `tender run` | Ask, read, and send for every reader, on the members' schedules, forever |
-| `tender once` | Ask, read, and send for every reader now, and print what was sent: names and counts |
-| `tender status` | Print the identity (issuer, subject, expiry), the readers, and how each last went |
+| `tender run` | Ask, read, and send for every reader, on the members' schedules, and keep the person's tools, forever |
+| `tender once` | Do all of that once now, and print what was done: names and counts |
+| `tender status` | Print the identity (issuer, subject, expiry), the readers, how each last went, and the tools it keeps |
 | `tender enroll --ca <url>` | Sign in and get a device certificate from the estate's step-ca |
 | `tender renew [--force]` | Renew the certificate Tender enrolled |
 | `tender token <service>` | Print the person's token for a service `signin` names, from the OS sign-in broker |
