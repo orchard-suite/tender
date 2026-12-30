@@ -26,6 +26,7 @@ import (
 	"github.com/orchard-suite/tender/internal/readers/muster"
 	"github.com/orchard-suite/tender/internal/readers/tally"
 	"github.com/orchard-suite/tender/internal/readers/toolshed"
+	"github.com/orchard-suite/tender/internal/readers/vantage"
 	"github.com/orchard-suite/tender/internal/state"
 )
 
@@ -37,6 +38,7 @@ var Readers = map[string]reader.Reader{
 	muster.Reader{}.Name():   muster.Reader{},
 	tally.Reader{}.Name():    tally.Reader{},
 	toolshed.Reader{}.Name(): toolshed.Reader{},
+	vantage.Reader{}.Name():  vantage.Reader{},
 }
 
 const usage = `Tender is the device agent. It reports names and counts from this machine to
