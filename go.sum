@@ -29,6 +29,7 @@ github.com/hashicorp/golang-lru/v2 v2.0.7 h1:a+bsQ5rvGLjzHuww6tVxozPZFVghXaHOwFs
 github.com/hashicorp/golang-lru/v2 v2.0.7/go.mod h1:QeFd9opnmA6QUJc5vARoKUSoFhyfM2/ZepoAG6RGpeM=
 github.com/huandu/xstrings v1.5.0 h1:2ag3IFq9ZDANvthTwTiqSSZLjDc+BedvHPAp5tJy2TI=
 github.com/huandu/xstrings v1.5.0/go.mod h1:y5/lhBue+AyNmUVz9RLU9xbLR0o4KIIExikq4ovT0aE=
+github.com/jessevdk/go-flags v1.4.0/go.mod h1:4FA24M0QyGHXBuZZK/XkWh8h0e1EYbRYJSGM75WSRxI=
 github.com/kr/pretty v0.3.1 h1:flRD4NNwYAUpkphVc1HcthR4KEIFJ65n8Mw5qdRn3LE=
 github.com/kr/pretty v0.3.1/go.mod h1:hoEshYVHaxMs3cyo3Yncou5ZscifuDolrwPKZanG3xk=
 github.com/kr/text v0.2.0 h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=
@@ -49,8 +50,8 @@ github.com/orchard-suite/platformkit/v3 v3.15.0 h1:/9r87FDvWbbtET+yT6LnGUqDyuSPB
 github.com/orchard-suite/platformkit/v3 v3.15.0/go.mod h1:U6iNh74VXtexjohgl/7rUQf6XurBMpOm49vyjLDCbSk=
 github.com/orchard-suite/tally v1.25.3 h1:ntPT7NbinSStaH4XQ+ntsIpgJSwhjWgE/vwWofFCq7c=
 github.com/orchard-suite/tally v1.25.3/go.mod h1:2T309hpCRMvcmYP6j1dgeGWmUgJvnlviJG46YMLLM64=
-github.com/orchard-suite/toolshed/reader v0.0.3 h1:FmmTjqpp1u/EIDyksINTrNEDqxw7rF5eA8oEFNdPWoU=
-github.com/orchard-suite/toolshed/reader v0.0.3/go.mod h1://7Lm9xjKlVu1S4sBzV2/jNa6D+mi2GElCjrXqn2fCA=
+github.com/orchard-suite/toolshed/reader v0.0.4 h1:4kqCV4uR44fgjjZbR7MG4byrTdehA+P9a1T9e9NR22k=
+github.com/orchard-suite/toolshed/reader v0.0.4/go.mod h1://7Lm9xjKlVu1S4sBzV2/jNa6D+mi2GElCjrXqn2fCA=
 github.com/orchard-suite/vantage/reader v1.0.0 h1:Sahw6phkg1oCap4MtYN0miK05Bn3j47HRJygQS1WW0A=
 github.com/orchard-suite/vantage/reader v1.0.0/go.mod h1:O5/6jxkHdFF14vruOvAzdpNb73tOer4lFasqBXoweqs=
 github.com/pkg/errors v0.9.1 h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=
@@ -100,8 +101,11 @@ golang.org/x/tools v0.52.0/go.mod h1:ItcP5UNaVGG+Yc4eIYmaFLNJ4soEopkx5Y2d4lcEurs
 golang.org/x/xerrors v0.0.0-20191204190536-9bdfabe68543/go.mod h1:I/5z698sn9Ka8TeJc9MKroUUfqBBauWjQqLJ2OPfmY0=
 gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405 h1:yhCVgyC4o1eVCa2tZl7eS0r+SDo693bJlVdllGtEeKM=
 gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=
+gopkg.in/yaml.v1 v1.0.0-20140924161607-9f9df34309c0/go.mod h1:WDnlLJ4WF5VGsH/HVa3CI79GS0ol3YnhVnKP89i0kNg=
 gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
 gopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
+howett.net/plist v1.0.1 h1:37GdZ8tP09Q35o9ych3ehygcsL+HqKSwzctveSlarvM=
+howett.net/plist v1.0.1/go.mod h1:lqaXoTrLY4hg8tnEzNru53gicrbv7rrk+2xJA/7hw9g=
 modernc.org/cc/v4 v4.30.6-0.20261101114202-1b9d1a076f6b h1:WE5SLOURcNd8s6uPR/n4WV4weQxxYKi5OpEZkfNVvdE=
 modernc.org/cc/v4 v4.30.6-0.20261101114202-1b9d1a076f6b/go.mod h1:OnovgIhbbMXMu1aISnJ0wvVD1KnW+cAUJkIrAWh+kVI=
 modernc.org/ccgo/v4 v4.38.1 h1:wdxJVBuFT8JufZnnQyS6Bbz3NOWhViD0xJOGR96Bpd4=

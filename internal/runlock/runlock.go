@@ -75,6 +75,32 @@ func Take(dir string, wait time.Duration) (*Lock, Took, error) {
 	}
 }
 
+// Wait holds the lock on one piece of work in dir, waiting up to wait for
+// whoever has it. It stops no one.
+func Wait(dir string, wait time.Duration) (*Lock, error) {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, err
+	}
+	f, err := os.OpenFile(filepath.Join(dir, lockName), os.O_RDWR|os.O_CREATE, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	for waited := time.Duration(0); ; waited += step {
+		ok, err := tryLock(f)
+		if err == nil && !ok && waited >= wait {
+			err = fmt.Errorf("another Tender still holds %s after %v", filepath.Join(dir, lockName), wait)
+		}
+		if err != nil {
+			f.Close()
+			return nil, err
+		}
+		if ok {
+			return &Lock{f: f}, nil
+		}
+		sleep(step)
+	}
+}
+
 // Release lets the lock go.
 func (l *Lock) Release() error { return l.f.Close() }
 

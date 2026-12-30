@@ -7,4 +7,9 @@ import (
 	"github.com/orchard-suite/tender/internal/cli"
 )
 
-func main() { os.Exit(cli.Main(os.Args[1:])) }
+func main() {
+	if cli.IsPolicy(os.Args[0]) {
+		os.Exit(cli.Policy(os.Stdout, os.Stderr))
+	}
+	os.Exit(cli.Main(os.Args[1:]))
+}

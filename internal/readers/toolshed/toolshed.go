@@ -11,6 +11,9 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/orchard-suite/toolshed/reader"
+
+	"github.com/orchard-suite/tender/internal/config"
+	"github.com/orchard-suite/tender/internal/kept"
 )
 
 // Settings are the reader's settings in tender.yaml.
@@ -18,6 +21,9 @@ type Settings struct {
 	// CLIs are more command lines to look for, beside the agent ones and
 	// the ones Toolshed asks for.
 	CLIs []string `yaml:"clis"`
+	// Keep has Tender keep the person's tools (internal/kept), and then
+	// the report says what it keeps.
+	Keep kept.Settings `yaml:"keep"`
 }
 
 // Look is what Toolshed's answer asks the reader to look for.
@@ -52,5 +58,13 @@ func (Reader) Read(ctx context.Context, version int, settings yaml.Node, look js
 			return nil, fmt.Errorf("toolshed look: %w", err)
 		}
 	}
-	return reader.Read(ctx, reader.Config{CLIs: append(s.CLIs, l.CLIs...), Tools: l.Tools, ReportVersion: version})
+	c := reader.Config{CLIs: append(s.CLIs, l.CLIs...), Tools: l.Tools, ReportVersion: version}
+	if s.Keep.On() {
+		paths, err := config.DefaultPaths()
+		if err != nil {
+			return nil, err
+		}
+		c.Kept = kept.Dir(paths)
+	}
+	return reader.Read(ctx, c)
 }
