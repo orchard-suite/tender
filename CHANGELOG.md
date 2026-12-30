@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.28](https://github.com/orchard-suite/tender/compare/v0.0.27...v0.0.28) (2026-12-30)
+
+### Features
+
+* **tender:** carry vantage's reader ([b570d7d](https://github.com/orchard-suite/tender/commit/b570d7d3afa02e04519eca2bbeefc7e314f9878d))
+
 ## [0.0.27](https://github.com/orchard-suite/tender/compare/v0.0.26...v0.0.27) (2026-12-22)
 
 ### Bug Fixes
