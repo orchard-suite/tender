@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.29](https://github.com/orchard-suite/tender/compare/v0.0.28...v0.0.29) (2026-12-30)
+
+### Features
+
+* **tender:** keep a machine on its person's tools ([5de50f7](https://github.com/orchard-suite/tender/commit/5de50f77aa56cf6eb55f2676bd91f6def22ed1d0))
+
 ## [0.0.28](https://github.com/orchard-suite/tender/compare/v0.0.27...v0.0.28) (2026-12-30)
 
 ### Features
