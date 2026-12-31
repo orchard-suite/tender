@@ -3,8 +3,9 @@
 #   irm https://raw.githubusercontent.com/orchard-suite/tender/main/install.ps1 | iex
 #
 # It downloads the release for this machine, checks it against SHA256SUMS,
-# and, when cosign is installed, checks SHA256SUMS against the release's
-# keyless signature. It installs %LOCALAPPDATA%\Programs\tender\tender.exe
+# and checks SHA256SUMS against the release's keyless signature, which needs
+# cosign. $env:UNSIGNED = '1' goes on without that signature: the download is
+# then only as good as the place it came from. It installs %LOCALAPPDATA%\Programs\tender\tender.exe
 # and puts that folder on this user's PATH. It does not start anything: run
 # `tender install` for the scheduled task, after tender.yaml is in place.
 # $env:VERSION picks a release.
@@ -20,14 +21,16 @@ try {
   foreach ($f in @($name, 'SHA256SUMS', 'SHA256SUMS.sigstore.json')) {
     Invoke-WebRequest -UseBasicParsing -Uri "$base/$f" -OutFile (Join-Path $dir $f)
   }
-  if (Get-Command cosign -ErrorAction SilentlyContinue) {
+  if ($env:UNSIGNED -eq '1') {
+    Write-Host 'UNSIGNED=1: the release''s signature is not checked.'
+  } elseif (Get-Command cosign -ErrorAction SilentlyContinue) {
     & cosign verify-blob --bundle (Join-Path $dir 'SHA256SUMS.sigstore.json') `
       --certificate-oidc-issuer https://token.actions.githubusercontent.com `
-      --certificate-identity-regexp "^https://github.com/$repo/" (Join-Path $dir 'SHA256SUMS') *> $null
+      --certificate-identity "https://github.com/$repo/.github/workflows/build.yml@refs/heads/main" (Join-Path $dir 'SHA256SUMS') *> $null
     if ($LASTEXITCODE -ne 0) { throw "SHA256SUMS is not signed by $repo's release workflow" }
     Write-Host 'Signature checked.'
   } else {
-    Write-Host 'cosign is not installed: checking the download against SHA256SUMS only.'
+    throw 'cosign checks the release''s signature and is not installed. Install it (winget install sigstore.cosign), then run this again; $env:UNSIGNED = ''1'' goes on without the check'
   }
   $line = Get-Content (Join-Path $dir 'SHA256SUMS') | Where-Object { $_ -match " $([regex]::Escape($name))$" }
   if (-not $line) { throw "SHA256SUMS does not list $name" }

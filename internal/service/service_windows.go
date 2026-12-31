@@ -27,7 +27,12 @@ func Install(s Spec) (string, error) {
 // InstallAll registers the task for every member of Users, at anyone's
 // logon, as that person, and starts it now. It needs an administrator. It
 // takes the place of a person's own task, which has the same name.
-func InstallAll(s Spec) (string, error) { return register(s, "", true) }
+func InstallAll(s Spec) (string, error) {
+	if err := checkTrusted(s.Exe); err != nil {
+		return "", err
+	}
+	return register(s, "", true)
+}
 
 func register(s Spec, userID string, all bool) (string, error) {
 	dir, err := os.MkdirTemp("", "tender-task-")

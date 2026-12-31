@@ -2,6 +2,7 @@ package service
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 )
@@ -61,6 +62,9 @@ const allUsersUnit = "/etc/systemd/user/" + Unit
 func InstallAll(s Spec) (string, error) {
 	if os.Geteuid() != 0 {
 		return "", errors.New("--all-users needs root")
+	}
+	if err := replaceable(s.Exe, func(uint32) bool { return false }, 0); err != nil {
+		return "", fmt.Errorf("%w; put it in /usr/local/bin, then install it again", err)
 	}
 	if err := writeFile(allUsersUnit, SystemdUnit(s)); err != nil {
 		return "", err

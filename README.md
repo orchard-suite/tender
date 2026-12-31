@@ -235,8 +235,8 @@ tender install     # a scheduled task at this user's logon
 ```
 
 The scripts check the download against `SHA256SUMS`, and `SHA256SUMS`
-against the release workflow's keyless signature when `cosign` is
-installed. Each release is also one signed OCI artifact,
+against the release workflow's keyless signature. They need `cosign` for
+that and stop without it; `UNSIGNED=1` goes on without the signature. Each release is also one signed OCI artifact,
 `ghcr.io/orchard-suite/tender:cli-<version>`, for an estate's forge to
 verify and serve.
 
@@ -258,7 +258,9 @@ Windows, a scheduled task at anyone's logon, for each member of Users,
 started now; on Linux, a user unit in `/etc/systemd/user`, enabled for
 every person at their next sign-in. It takes the place of a person's own
 service, which has the same name. `tender uninstall --all-users` removes
-it.
+it. It installs only a program an administrator alone can replace, so put
+`tender` in a folder of theirs first: `/usr/local/bin`, or one under
+`C:\Program Files`.
 
 On macOS, run it as often as you like. A run already on this build is
 left alone, and one on an older build is restarted. Install waits for
