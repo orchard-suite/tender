@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.31](https://github.com/orchard-suite/tender/compare/v0.0.30...v0.0.31) (2026-12-31)
+
+### Bug Fixes
+
+* **tender:** take the newest security patches ([cbe1800](https://github.com/orchard-suite/tender/commit/cbe1800fa92a901604cf1f83b8ae6c7f308308e0))
+
 ## [0.0.30](https://github.com/orchard-suite/tender/compare/v0.0.29...v0.0.30) (2026-12-31)
 
 ### Features
