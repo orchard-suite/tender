@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.30](https://github.com/orchard-suite/tender/compare/v0.0.29...v0.0.30) (2026-12-31)
+
+### Features
+
+* **tender:** install only what the release signed ([b0bc5ca](https://github.com/orchard-suite/tender/commit/b0bc5ca9ff351bd0ddbe4f215897fa4f6b8496e1))
+
 ## [0.0.29](https://github.com/orchard-suite/tender/compare/v0.0.28...v0.0.29) (2026-12-30)
 
 ### Features
