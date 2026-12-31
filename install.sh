@@ -4,8 +4,9 @@
 #   curl -fsSL https://raw.githubusercontent.com/orchard-suite/tender/main/install.sh | sh
 #
 # It downloads the release for this machine, checks it against SHA256SUMS,
-# and, when cosign is installed, checks SHA256SUMS against the release's
-# keyless signature. It installs ~/.local/bin/tender. It does not start
+# and checks SHA256SUMS against the release's keyless signature, which needs
+# cosign. UNSIGNED=1 goes on without that signature: the download is then only
+# as good as the place it came from. It installs ~/.local/bin/tender. It does not start
 # anything: run `tender install` for the service, after tender.yaml is in
 # place. VERSION=0.1.0 picks a release; INSTALL_DIR picks the folder.
 set -eu
@@ -39,14 +40,16 @@ for f in "$name" SHA256SUMS SHA256SUMS.sigstore.json; do
   curl -fsSL -o "$dir/$f" "$base/$f" || fail "could not download $f from $base"
 done
 
-if command -v cosign >/dev/null 2>&1; then
+if [ "${UNSIGNED:-}" = 1 ]; then
+  echo "UNSIGNED=1: the release's signature is not checked."
+elif command -v cosign >/dev/null 2>&1; then
   cosign verify-blob --bundle "$dir/SHA256SUMS.sigstore.json" \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-    --certificate-identity-regexp "^https://github.com/$REPO/" \
+    --certificate-identity "https://github.com/$REPO/.github/workflows/build.yml@refs/heads/main" \
     "$dir/SHA256SUMS" >/dev/null 2>&1 || fail "SHA256SUMS is not signed by $REPO's release workflow"
   echo "Signature checked."
 else
-  echo "cosign is not installed: checking the download against SHA256SUMS only."
+  fail "cosign checks the release's signature and is not installed. Install it (https://docs.sigstore.dev/cosign/system_config/installation), then run this again; UNSIGNED=1 goes on without the check"
 fi
 
 want=$(grep " $name\$" "$dir/SHA256SUMS" | cut -d' ' -f1)

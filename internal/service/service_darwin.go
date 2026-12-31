@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"os/user"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -133,12 +134,28 @@ func consoleUser() int {
 	return 0
 }
 
+// adminGroup is macOS's group of administrators.
+const adminGroup = 80
+
+// administrator says whether a person may administer this Mac.
+func administrator(uid uint32) bool {
+	u, err := user.LookupId(strconv.FormatUint(uint64(uid), 10))
+	if err != nil {
+		return false
+	}
+	groups, err := u.GroupIds()
+	return err == nil && slices.Contains(groups, strconv.Itoa(adminGroup))
+}
+
 // InstallAll writes the LaunchAgent every person's session loads, and
 // leaves it running for everyone signed in now. It needs root. A person's
 // own LaunchAgent has the same label, so one session never runs two.
 func InstallAll(s Spec) (string, error) {
 	if os.Geteuid() != 0 {
 		return "", errors.New("--all-users needs root")
+	}
+	if err := replaceable(s.Exe, administrator, adminGroup); err != nil {
+		return "", fmt.Errorf("%w; put it in /usr/local/bin, then install it again", err)
 	}
 	people, err := signedIn()
 	if err != nil {
