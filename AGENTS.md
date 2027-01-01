@@ -89,8 +89,9 @@ git. The broker on macOS answers a program outside an app bundle on
 
 ## Check
 
-`make check` runs gofmt, vet for macOS, Linux, and Windows, and every
-test. `TENDER_KEYCHAIN_TEST=1 go test ./internal/identity -run Keychain`
+`make check` runs `make scan`, which fails on a security flaw the change
+adds, where code-scan is installed; then gofmt, vet for macOS, Linux, and
+Windows, and every test. `TENDER_KEYCHAIN_TEST=1 go test ./internal/identity -run Keychain`
 makes a key and a certificate in the login keychain, finds them by
 issuer, signs, and removes both, then checks that a key Tender may not use
 fails without a dialog; run it after a change to the macOS store.

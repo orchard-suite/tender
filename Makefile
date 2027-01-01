@@ -2,7 +2,7 @@ PREFIX  ?= $(HOME)/.local
 VERSION := $(shell cat VERSION)
 LDFLAGS := -s -w -X github.com/orchard-suite/tender/internal/cli.Version=$(VERSION)
 
-.PHONY: install build lib test check land
+.PHONY: install build lib test check land scan
 
 # The default: build tender and install it. When this user's service is
 # installed, it is installed again, so it runs the new build.
@@ -32,7 +32,7 @@ test:
 	go test ./...
 
 # Every operating system's code is vetted from any one of them.
-check:
+check: scan
 	@test -z "$$(gofmt -l .)" || { gofmt -l .; echo "run gofmt -w ." >&2; exit 1; }
 	go vet ./...
 	GOOS=linux go vet ./...
@@ -44,3 +44,8 @@ check:
 # worktree: make land BRANCH=<branch>.
 land:
 	release-damnit land $(BRANCH)
+
+# Security flaws: the scanner reads what this change adds, and laws/caliper.yaml
+# says what stops it. A machine without code-scan says so and goes on.
+scan:
+	@if command -v code-scan >/dev/null; then code-scan; else echo "scan: code-scan is not installed here, so the code was not scanned" >&2; fi
