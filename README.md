@@ -180,7 +180,10 @@ name Tender as the program to ask, under the name `claude-policy`:
 
 `claude-policy` is a copy of `tender`, or a link to it. It reads what is on
 the disk and never the network, and answers with the managed settings that
-named it plus the person's plugins. An open conversation asks again each
+named it plus the person's plugins. It turns off a plugin's copy from an
+older marketplace only where the person's Claude Code folder has one, since
+a managed "off" from any marketplace also stops Claude Code from testing
+that plugin in its own repository. An open conversation asks again each
 minute. Claude Code does not start when that program is missing, so an
 installer names it only once it is there and answers. Whatever is wrong,
 `claude-policy` answers `{}`, and the estate's settings apply as they are.
