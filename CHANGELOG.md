@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.32](https://github.com/orchard-suite/tender/compare/v0.0.31...v0.0.32) (2027-01-02)
+
+### Bug Fixes
+
+* **tender:** leave out old copies nobody has ([18cc656](https://github.com/orchard-suite/tender/commit/18cc6564f3a9b5f3fbb4bb0e0616b0c0ebcc3dd4))
+
 ## [0.0.31](https://github.com/orchard-suite/tender/compare/v0.0.30...v0.0.31) (2026-12-31)
 
 ### Bug Fixes
