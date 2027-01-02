@@ -1,0 +1,45 @@
+# What an install for every person on a computer starts.
+rules:
+  - id: an-install-for-everybody-takes-any-program
+    languages: [go]
+    severity: ERROR
+    message: >-
+      This sets a program to run for every person who signs in, and never checks
+      that only an administrator can replace it. Ask replaceable, or checkTrusted
+      on Windows, about the program first.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              func InstallAll($SPEC $TYPE) $RET { ... }
+          - patterns:
+              - pattern: register($SPEC, $WHO, true)
+              - pattern-not-inside: |
+                  func InstallAll(...) $RET { ... }
+          - patterns:
+              - pattern: writeFile($PATH, ...)
+              - metavariable-regex: { metavariable: $PATH, regex: "^allUsers.*" }
+              - pattern-not-inside: |
+                  func InstallAll(...) $RET { ... }
+      - pattern-not-inside: |
+          func $F(...) $RET {
+            ...
+            if $ERR := replaceable($SPEC.Exe, ...); $ERR != nil {
+              ...
+              return ...
+            }
+            ...
+          }
+      - pattern-not-inside: |
+          func $F(...) $RET {
+            ...
+            if $ERR := checkTrusted($SPEC.Exe); $ERR != nil {
+              ...
+              return ...
+            }
+            ...
+          }
+    paths: { include: ["internal/service/**"] }
+    metadata:
+      category: security
+      cwe: ["CWE-732: Incorrect Permission Assignment for Critical Resource"]
+      finding: tender-service
