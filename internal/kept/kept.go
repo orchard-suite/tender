@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
 	"path/filepath"
 	"time"
 
@@ -119,7 +120,21 @@ func Policy(c *config.Config, p config.Paths) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return keep.Policy(Dir(p), base, keys)
+	claude, err := claudeFolder()
+	if err != nil {
+		return nil, err
+	}
+	return keep.Policy(Dir(p), claude, base, keys)
+}
+
+// claudeFolder is where the Claude Code that asks keeps the person's
+// settings and plugins: where its own variable says, else ~/.claude.
+func claudeFolder() (string, error) {
+	if dir := os.Getenv("CLAUDE_CONFIG_DIR"); dir != "" {
+		return dir, nil
+	}
+	home, err := os.UserHomeDir()
+	return filepath.Join(home, ".claude"), err
 }
 
 func estateKeys(c *config.Config) ([]*ecdsa.PublicKey, error) {
